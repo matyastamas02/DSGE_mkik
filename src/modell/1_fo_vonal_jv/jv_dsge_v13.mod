@@ -190,6 +190,16 @@
  *    nwk. A valos (termelesi, export-, keresleti) parameterek maradnak. Azt meri,
  *    mennyit szamit a finanszirozas a keresleti oldalhoz kepest.
  *
+ * 16. A FELAR TOKEATTETEL-RUGALMASSAGA A BGG-SZERZODESBOL (M1, 2026-11-18):
+ *    -DCHIBGG=0|1 (alap 0). 1 = chi_j = CHIE / CHID / CHIL (alap 0.0503 /
+ *    0.0448 / 0.0421): a BGG (1999) szerzodes mu = 0.12, eves felar 2% es a
+ *    HITELES CEGEK tokeattetele mellett (lev_c = 1 + (lev - 1)/sbar_j;
+ *    1.52 / 1.73 / 1.88; a sajattoke-arany helyett kozelitoleg az SBAR-arany).
+ *    Szamitas: futtato/kalib_chi_bgg.m -> t74_chi_bgg.csv (sav: 3% felarral
+ *    0.064 / 0.057 / 0.053; a LEVKAM-tokeattetellel 0.062 / 0.065 / 0.056).
+ *    A Fable-valasz M1 pontja; a lev_c, a felar es a csodrata Opten-merese
+ *    meg hianyzik. 0 mellett a KALIB szimmetrikus 0.04 marad.
+ *
  * 15. UZLETI BERUHAZAS (M2, 2026-11-18): -DBIZBER=0|1 (alap 0)
  *    A 2026-11-16-i Fable-valasz M2 pontja. A felarra (BGG) csak az uzleti
  *    (S11) beruhazas reagal; a nem uzleti toke (lakas, allami) ROGZITETT
@@ -256,6 +266,19 @@
 @#endif
 @#ifndef NBC
   @#define NBC = 0
+@#endif
+// -DCHIBGG (2026-11-18, M1): a chi_j a BGG-szerzodesbol (lasd fejlec 16.)
+@#ifndef CHIBGG
+  @#define CHIBGG = 0
+@#endif
+@#ifndef CHIE
+  @#define CHIE = 0.0503
+@#endif
+@#ifndef CHID
+  @#define CHID = 0.0448
+@#endif
+@#ifndef CHIL
+  @#define CHIL = 0.0421
 @#endif
 @#if PRESET == 1 || PRESET == 2
   @#define SSKONZ = 1
@@ -1740,6 +1763,11 @@ sw_tmp = sb_E; sb_E = sb_D; sb_D = sw_tmp;
 @#if NWKAM == 1
 sw_tmp = nwk_E; nwk_E = nwk_D; nwk_D = sw_tmp;
 @#endif
+@#endif
+
+@#if CHIBGG == 1
+// -DCHIBGG=1 (M1): chi_j a BGG-szerzodesbol (lasd fejlec 16.)
+chi_E = @{CHIE}; chi_D = @{CHID}; chi_L = @{CHIL};
 @#endif
 
 @#if BIZBER == 1

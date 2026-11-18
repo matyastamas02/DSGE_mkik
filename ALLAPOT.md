@@ -5,11 +5,11 @@
 
 # DSGE_mkik — állapotlap
 
-*Generálva a füstteszt 2026-11-18 16:07-kor futott eredményéből · commit `f8d9914` · ág `main`*
+*Generálva a füstteszt 2026-11-18 16:10-kor futott eredményéből · commit `e40ac47` · ág `main`*
 
 **Fő modell:** `src/modell/1_fo_vonal_jv/jv_dsge_v09_access.mod` (Jakab–Világi mag). A `kkv_dsge_*` a referencia-vonal.
 
-**Őrök:** 218 rendben, 0 hiba.
+**Őrök:** 221 rendben, 0 hiba.
 
 ✅ **Minden „áll” állításnak van őre, és minden őr fut.**
 
@@ -191,9 +191,9 @@
 > bizonyíték: `t68b, t68c, t68` — — őr: ✅ `t68b SZINT: a v12 tiszta bovites es visszaadja a reviewer szamait (nesting 0, reviewer 182/184, BK 24/24)`
 > *2026-11-07 · Futtató: check_v12.m (400 negyedéves horizont). Forrás: külső reviewer, „A hitelhozzáférési csatorna: a B, C és B+C eredményei” (2026-11) és „Összetétel-alapú hozzáférés” (2026-10-28). A C- és a B+C-forma nincs a v12-ben (a reviewer szerint a C tartósan pontosan nulla). A v12 alapértelmezése MPT döntése (2026-11-07); a v11 változatlanul megmarad összevetésre.*
 
-**A37.** A v13 (jv_dsge_v13.mod, 2026-11-12 óta a fő modell) a v12 tiszta bővítése: 13 új kapcsoló (SSKONZ, FISCK, NWKAM, SHLNORM, HHB=1|2, SZOCHO, SBAR, SIGW / NUB / EXPEL, DRULE, LEVKAM, SWAPED) és két előbeállítás (PRESET=1|2). A -DPRESET=0 -DSOVCSAT=1 -DKODJAV=0 kapcsolókkal (2026-11-16-ig ez volt az alap) minden pálya bitre azonos a v12-vel; a közös fiskális blokk külföldi tulajdon és likviditáskorlátos teher nélkül tiszta nyilvántartás (max |eltérés| 3e−17); a helyi Python-megoldó 27 referenciaszáma a tűréshatáron belül visszajön; a blokkok azonosságai (adósságegyenlet, konzisztens kalibráció, munkasúlyok, a hitelfelvevő háztartás korlátja, szocho-ék, célpályás szabály) gépi pontossággal teljesülnek; a két előbeállítás bitre azonos a kiírt kapcsolólistával. Mind a 71 futás BK-stabil mindkét rezsimben.
+**A37.** A v13 (jv_dsge_v13.mod, 2026-11-12 óta a fő modell) a v12 tiszta bővítése: 13 új kapcsoló (SSKONZ, FISCK, NWKAM, SHLNORM, HHB=1|2, SZOCHO, SBAR, SIGW / NUB / EXPEL, DRULE, LEVKAM, SWAPED) és két előbeállítás (PRESET=1|2). A -DPRESET=0 -DSOVCSAT=1 -DKODJAV=0 kapcsolókkal (2026-11-16-ig ez volt az alap) minden pálya bitre azonos a v12-vel; a közös fiskális blokk külföldi tulajdon és likviditáskorlátos teher nélkül tiszta nyilvántartás (max |eltérés| 3e−17); a helyi Python-megoldó 27 referenciaszáma a tűréshatáron belül visszajön; a blokkok azonosságai (adósságegyenlet, konzisztens kalibráció, munkasúlyok, a hitelfelvevő háztartás korlátja, szocho-ék, célpályás szabály) gépi pontossággal teljesülnek; a két előbeállítás bitre azonos a kiírt kapcsolólistával. Mind a 74 futás BK-stabil mindkét rezsimben.
 
-> bizonyíték: `t69b, t69c, t69` — — őr: ✅ `t69b SZINT: a v13 tiszta bovites (nesting 0, referencia 27/27, BK 71/71, PRESET 0)`
+> bizonyíték: `t69b, t69c, t69` — — őr: ✅ `t69b SZINT: a v13 tiszta bovites (nesting 0, referencia 27/27, BK 74/74, PRESET 0)`
 > *2026-11-12 · Futtató: check_v13.m (63 futás, K1–K15, 400 negyedéves horizont; Dynare 7.2, MATLAB R2026a; a Dynare 6.5-tel való futás kódszinten átnézve, futtatva nem). Munkanév: jv_dsge_v12k. A K13 a v12-n a 03_FABLE_JELENTES tőkeáttétel-számát (16–20. évi GDP 0,306) is visszaadja. Az alapértelmezés minden új kapcsolónál 0: a v13 alapból bitre a v12, a váltás csapatdöntés.*
 
 **A38.** A háztartási kamatfelár kapcsolója (v12 -DHHSP=1: az optimalizáló háztartás Euler-egyenletében a kamat r + tsov_h·sov + tbank_h·bank, miközben a közös hazai kamat, a cégek és az állam kamata változatlan; -DNUB: a külső zárás rugalmassága) tiszta bővítés: kikapcsolva a t68b-ben rögzített v12-es értéket adja (2e−16), nulla átgyűrűzéssel bitre azonos, tartósan a háztartás reálkamata pontosan visszaáll, és a külföldi adósság pontosan az analitikus (tsov_h·sov + tbank_h·bank)/nu_b. Mind a 11 futás BK-stabil (13/13 mindkét rezsimben).
@@ -201,7 +201,7 @@
 > bizonyíték: `t72b, t72` — — őr: ✅ `t72b SZINT: a haztartasi felar kapcsoloja tiszta bovites (alapag 2e-16, nulla atgyuruzes 0, analitikus adossag 0, BK 11/11)`
 > *2026-11-11 · Futtató: check_hhsp_v12.m (400 negyedéves horizont). Az alapértelmezés HHSP=0 és NUB=0,001 marad (csapatdöntés). A -DNUB EXTCLOSE≥1 mellett mindkét rezsimben hat; 1 pp éves GDP-arányos külső adósság a kamatot nu_b·1600 bp-vel emeli.*
 
-### 🟡 Ami FELTÉTELES — 22 db
+### 🟡 Ami FELTÉTELES — 23 db
 
 *Csak a feltétellel együtt közölhető — küszöbformában, vagy az elfogadási feltétel kiírásával.*
 
@@ -314,6 +314,11 @@
 
 > bizonyíték: `t69f` — — őr: ✅ `t69f SZINT: uzleti beruhazas BIZBER=1 (16-20. ev GDP -0.05%, GNI +0.21%, fogyasztas +0.57%; tartos GDP -0.12%)`
 > *2026-11-18 · FELTÉTELES: a BIZBER még nem az alap (csapatdöntés). Mechanizmus (Fable): a kamatmegtakarítás jövedelmi hatása csökkenti a munkakínálatot és felértékeli a reálárfolyamot, a kisebb, csak üzleti tőkemélyítés ezt már nem ellensúlyozza; ezért a GDP előjele a vagyonhatás erősségén (SIGW) is múlik. A tőkehozam a kapcsolóval nem változik (zb·G·δ/(SIB·si) = zeta·G·δ/si). Az egyéb feltevések az F20-éi.*
+
+**F22.** A felár tőkeáttétel-rugalmassága a BGG-szerződésből (csődköltség 0,12, éves felár 2%, a hiteles cégek tőkeáttétele 1,52 / 1,73 / 1,88): chi = 0,050 / 0,045 / 0,042 (E / D / L); 3%-os felárral 0,064 / 0,057 / 0,053. A számítás a BGG-alapértéken (tőkeáttétel 2, felár 2%) 0,0405-öt ad. A v13 alapján ezzel (-DCHIBGG=1) az euró hatása a 16–20. évben GDP 0,16% (a mostani 0,04-es chi mellett 0,17%), fogyasztás 0,50%, belpiaci KKV 0,43%, exportáló KKV 0,03%; 3%-os felárral GDP 0,13%; az üzleti beruházással együtt (BIZBER) GDP −0,06%.
+
+> bizonyíték: `t74, t69f` — — őr: ✅ `t69f SZINT: chi a BGG-szerzodesbol CHIBGG=1 (16-20. ev GDP +0.16%, 3%-os felarral +0.13%, BIZBER-rel -0.06%)`
+> *2026-11-18 · FELTÉTELES: a hiteles cégek tőkeáttétele közelítés (a sajáttőke-arány helyett az SBAR-arány), az állandósult felár (2%, sáv 3%) és a csődráta Opten-mérése még hiányzik. A chi a mostani alap 0,04-es értékének közelében van, ezért a fő eredményeket kevéssé mozdítja; a CHIBGG még nem az alap (csapatdöntés). Forrás: Fable-válasz M1 (2026-11-16); BGG (1999).*
 
 ### 🔴 Amit VISSZAVONTUNK — 9 db
 
@@ -494,7 +499,7 @@
 
 ---
 
-## Őrök (218 db)
+## Őrök (221 db)
 
 *A füstteszt minden ellenőrzése. Ez a projekt egyetlen olyan nyilvántartása, ami nem tud némán elcsúszni: ha egy állítás megdől, itt megbukik egy sor.*
 
@@ -695,10 +700,13 @@
 - ✅ t72b SZINT: a haztartasi felar kapcsoloja tiszta bovites (alapag 2e-16, nulla atgyuruzes 0, analitikus adossag 0, BK 11/11)
 - ✅ t72b SZINT: a haztartasi felar es a kulso zaras (fogyasztas az 1-10. evben +0.86 ... +2.19%, GDP a 16-20. evben -0.12 ... +0.08%, a hazai kamat tartosan +55.25 bp)
 - ✅ t69 v13 tablak leteznek
-- ✅ t69b SZINT: a v13 tiszta bovites (nesting 0, referencia 27/27, BK 71/71, PRESET 0)
+- ✅ t69b SZINT: a v13 tiszta bovites (nesting 0, referencia 27/27, BK 74/74, PRESET 0)
 - ✅ t69f SZINT: a v13 jeloltjei (16-20. ev GDP: kozponti +0.38%, javitott +0.09%; belpiaci KKV +0.89% / +0.51%)
 - ✅ t69f SZINT: a v13 uj alapertelmezese (16-20. ev GDP +0.17%, GNI +0.42%, fogyasztas +0.50%; SOVCSAT=1-gyel GDP +0.10%, KODJAV nelkul +0.15%)
 - ✅ t69f SZINT: uzleti beruhazas BIZBER=1 (16-20. ev GDP -0.05%, GNI +0.21%, fogyasztas +0.57%; tartos GDP -0.12%)
+- ✅ t69f SZINT: chi a BGG-szerzodesbol CHIBGG=1 (16-20. ev GDP +0.16%, 3%-os felarral +0.13%, BIZBER-rel -0.06%)
+- ✅ t74 BGG chi-kalibracio letezik
+- ✅ t74 SZINT: BGG chi (ellenorzes 0.0405; hiteles cegek, 2%: 0.0503 / 0.0448 / 0.0421)
 - ✅ t53c dekomp BK-stressz letezik
 - ✅ t53c: mind a 45 PF/BK diagnosztika technikailag lefutott
 - ✅ t53c KORREKCIO: az OPTEN1 ACC100 racs pontosan 0/45 terminalis BK-stabil (gyok/elo=15/13)
@@ -717,6 +725,6 @@
 - ✅ t00 PHILLIPS: az aszimmetrikus arsokkok (eps_md / eps_mx) egyik szcenarioban sincsenek hajtva
 - ✅ t00 SZERKEZET: mind a 4 modell-vonal megvan, README-vel
 - ✅ t00 SZERKEZET: a FO MODELL a helyen van (1_fo_vonal_jv)
-- ✅ t00 SZERKEZET: minden futtato letezo .mod-ot hiv (48 futtato, 23 modell)
+- ✅ t00 SZERKEZET: minden futtato letezo .mod-ot hiv (49 futtato, 23 modell)
 
 </details>

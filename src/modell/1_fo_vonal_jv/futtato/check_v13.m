@@ -256,6 +256,10 @@ F = {
     'u_biz_sib1',     MK,  {'-DBIZBER=1', '-DSIB=1'}
     'u_biz_fable',    MK,  {'-DBIZBER=1', '-DSIB=0.5506'}
     'u_biz_nbc',      MK,  {'-DBIZBER=1', '-DNBC=0.42'}
+    % --- chi a BGG-szerzodesbol (M1, 2026-11-18) ---
+    'u_chi',          MK,  {'-DCHIBGG=1'}
+    'u_chi3',         MK,  {'-DCHIBGG=1', '-DCHIE=0.0638', '-DCHID=0.0567', '-DCHIL=0.0533'}
+    'u_chi_biz',      MK,  {'-DCHIBGG=1', '-DBIZBER=1'}
     };
 % A K1-K15 futasai a regi (v12-vel bitre azonos) alapon: a hianyzo kapcsolok potlasa.
 REGI = {'-DPRESET=0', '-DSOVCSAT=1', '-DKODJAV=0'};
@@ -457,7 +461,7 @@ writetable(E, fullfile(tab, 't69e_v13_eves_palya.csv'));
 
 % --- K15: elobeallitasok, a jeloltek (t69f) ----------------------------------------------
 k15a = max(elteres_(R.j1_preset, R.j1_kezi), elteres_(R.j2_preset, R.j2_kezi));
-J = table(); jn = {'v12', 'j1_preset', 'j2_preset', 'j2_sigw06', 'j2_szocho', 'j2_swaped', 'u_alap', 'u_sov1', 'u_kod0', 'u_biz', 'u_biz_fable', 'u_biz_nbc'};
+J = table(); jn = {'v12', 'j1_preset', 'j2_preset', 'j2_sigw06', 'j2_szocho', 'j2_swaped', 'u_alap', 'u_sov1', 'u_kod0', 'u_biz', 'u_biz_fable', 'u_biz_nbc', 'u_chi', 'u_chi3', 'u_chi_biz'};
 for i = 1:numel(jn)
     x = R.(jn{i}); g = @(v, t) 100*mean(x.pa(v, t)); f = @(v) 100*x.ss(v);
     be = x.p('beta'); tt = 2:size(x.S, 2);
@@ -511,7 +515,7 @@ O.K14_nesting = k14a; O.K14_korlat_maradek = k14b; O.K14_tartos_adossag_hiba = k
 O.K15_preset_maxdiff = k15a; O.K15_sorrend = double(k15b);
 O.K16_alap_maxdiff = k16a; O.K16_kodjav_GDP1620_pp = k16b;
 O.K17_nesting = k17a; O.K17_fable_maxelteres = k17b; O.K17_irany = double(k17c);
-for n = {'j1_preset', 'j2_preset', 'j2_sigw06', 'j2_szocho', 'j2_swaped', 'u_alap', 'u_sov1', 'u_kod0', 'u_biz', 'u_biz_fable', 'u_biz_nbc'}
+for n = {'j1_preset', 'j2_preset', 'j2_sigw06', 'j2_szocho', 'j2_swaped', 'u_alap', 'u_sov1', 'u_kod0', 'u_biz', 'u_biz_fable', 'u_biz_nbc', 'u_chi', 'u_chi3', 'u_chi_biz'}
     s = sor(n{1}); b = strrep(n{1}, '_preset', '');
     for v = {'GDP_1620', 'GNI_1620', 'C_1620', 'yE_1620', 'yD_1620', 'yL_1620', 'C_tartos', 'GDP_kozep'}
         O.([b '_' v{1}]) = s.(v{1});
