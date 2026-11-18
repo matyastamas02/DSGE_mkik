@@ -29,6 +29,7 @@ Az alap számai (16–20. év): GDP 0,17%, GNI 0,42%, fogyasztás 0,50%, belpiac
 | `-DNWKAM=1` / `-DLEVKAM=1` | a nettóvagyon-javítás csak a felárat hordozó kötelezettségrészre (Opten 0,52 / 0,52 / 0,51), illetve a tőkeáttétel a kamatozó adósságra. ⚠ A `NWKAM` Fable szerint nem következetes, a `LEVKAM` a helyes forma |
 | `-DSBAR=1` | a felárcsökkenés csak a hitellel rendelkező cégek tőkéjén hat (Opten 0,60 / 0,40 / 0,47) |
 | `-DDRULE=1` | célpályás adósságszabály (a végállapot nem függ a szabály sebességétől) |
+| `-DBIZBER=1` | **(2026-11-18, M2, alapból KI — csapatdöntés)** csak az üzleti (S11) beruházás reagál a felárra, a nem üzleti tőke rögzített tényező (`-DSIB` 0,582, `-DNBC`); 16–20. év GDP −0,05%, GNI 0,21%, fogyasztás 0,57% (`F21`) |
 | `-DHHB=1\|2` | hitelfelvevő háztartás: puha korlát, illetve törlesztési korlát. ⚠ Az `1`-es formát Fable elvetette, a `2`-es a javasolt |
 | `-DSZOCHO=1` | a kamatmegtakarítás visszaadása szochón keresztül (forgatókönyv) |
 | `-DSHLNORM=1\|2` | a munkasúlyok összege 1 |

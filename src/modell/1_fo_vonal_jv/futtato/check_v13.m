@@ -81,6 +81,11 @@
 %       agra vonatkozott. 2026-11-16 ota csak kozolt szam, nem feltetel.] A K1-K15 futasai a regi alapon futnak (a hianyzo -DPRESET=0
 %       -DSOVCSAT=1 -DKODJAV=0 kapcsolot a futtato hozzaadja), ezert a szamaik
 %       nem valtoztak; az "u_" kezdetu futasok az uj alapon.
+%   K17 -DBIZBER=1 (M2, 2026-11-18): (a) -DSIB=1 mellett bitre az uj alap
+%       (max |elteres| < 1e-12); (b) -DSIB=0.5506 mellett a Fable-valasz szama
+%       visszajon: GDP 16-20. ev -0.067, tartos -0.137 (+-0.005);
+%       (c) a mert SIB (0.582) mellett a 16-20. evi GDP-hatas kisebb, mint az
+%       uj alapon, a fogyasztase pozitiv.
 %   K15 Elobeallitasok: -DPRESET=1 es -DPRESET=2 bitre azonos a kiirt kapcsololistaval
 %       (max |elteres| = 0); mindket jeloltnel a 16-20. evben a belpiaci KKV (y_D)
 %       kibocsatasa no a legjobban, utana a nagyvallalate (y_L), utana az exportalo
@@ -246,6 +251,11 @@ F = {
     'u_kezi',         MK,  {'-DPRESET=2', '-DSOVCSAT=2', '-DKODJAV=1'}
     'u_sov1',         MK,  {'-DSOVCSAT=1'}
     'u_kod0',         MK,  {'-DKODJAV=0'}
+    % --- uzleti beruhazas (M2, K17, 2026-11-18; az uj alapon) ---
+    'u_biz',          MK,  {'-DBIZBER=1'}
+    'u_biz_sib1',     MK,  {'-DBIZBER=1', '-DSIB=1'}
+    'u_biz_fable',    MK,  {'-DBIZBER=1', '-DSIB=0.5506'}
+    'u_biz_nbc',      MK,  {'-DBIZBER=1', '-DNBC=0.42'}
     };
 % A K1-K15 futasai a regi (v12-vel bitre azonos) alapon: a hianyzo kapcsolok potlasa.
 REGI = {'-DPRESET=0', '-DSOVCSAT=1', '-DKODJAV=0'};
@@ -258,16 +268,16 @@ for i = 1:size(F, 1)
     end
 end
 gyorsitotar = fullfile(tempdir, 'check_v13_futasok.mat');
+R = struct();
 if strcmp(getenv('V13_CACHE'), '1') && isfile(gyorsitotar)
-    load(gyorsitotar, 'R');
-else
-    R = struct();
-    for i = 1:size(F, 1)
-        fprintf('\n=== %2d / %d  %s  %s\n', i, size(F, 1), F{i, 1}, strjoin(F{i, 3}, ' '));
-        R.(F{i, 1}) = fut_(F{i, 2}, F{i, 3});
-    end
-    save(gyorsitotar, 'R');
+    load(gyorsitotar, 'R');   % a gyorsitotarbol hianyzo futasok alabb lefutnak
 end
+for i = 1:size(F, 1)
+    if isfield(R, F{i, 1}), continue; end
+    fprintf('\n=== %2d / %d  %s  %s\n', i, size(F, 1), F{i, 1}, strjoin(F{i, 3}, ' '));
+    R.(F{i, 1}) = fut_(F{i, 2}, F{i, 3});
+end
+save(gyorsitotar, 'R');
 nevek = F(:, 1);
 hibas = nevek(cellfun(@(n) R.(n).ok ~= 1, nevek));
 assert(isempty(hibas), 'Sikertelen futas: %s', strjoin(hibas, ', '));
@@ -447,7 +457,7 @@ writetable(E, fullfile(tab, 't69e_v13_eves_palya.csv'));
 
 % --- K15: elobeallitasok, a jeloltek (t69f) ----------------------------------------------
 k15a = max(elteres_(R.j1_preset, R.j1_kezi), elteres_(R.j2_preset, R.j2_kezi));
-J = table(); jn = {'v12', 'j1_preset', 'j2_preset', 'j2_sigw06', 'j2_szocho', 'j2_swaped', 'u_alap', 'u_sov1', 'u_kod0'};
+J = table(); jn = {'v12', 'j1_preset', 'j2_preset', 'j2_sigw06', 'j2_szocho', 'j2_swaped', 'u_alap', 'u_sov1', 'u_kod0', 'u_biz', 'u_biz_fable', 'u_biz_nbc'};
 for i = 1:numel(jn)
     x = R.(jn{i}); g = @(v, t) 100*mean(x.pa(v, t)); f = @(v) 100*x.ss(v);
     be = x.p('beta'); tt = 2:size(x.S, 2);
@@ -474,7 +484,14 @@ k15ok = k15a == 0 && k15b;
 k16a = elteres_(R.u_alap, R.u_kezi);
 k16b = abs(Mt.u_alap.GDP1620 - Mt.u_kod0.GDP1620);
 fprintf('K16 %.3g  KODJAV hatasa a 16-20. evi GDP-re %.4f pp\n', k16a, k16b);
-k16ok = k16a == 0;   % a k16b (KODJAV hatasa) kozolt szam, lasd a fejlecet
+k16ok = k16a == 0;
+
+% --- K17: uzleti beruhazas (M2) ---------------------------------------------------------
+k17a = elteres_(R.u_biz_sib1, R.u_alap);
+k17b = max(abs(Mt.u_biz_fable.GDP1620 - (-0.067)), abs(Mt.u_biz_fable.GDPtartos - (-0.137)));
+k17c = Mt.u_biz.GDP1620 < Mt.u_alap.GDP1620 && Mt.u_biz.C1620 > 0;
+fprintf('K17 %.3g / Fable %.4f / kisebb GDP, pozitiv C %d\n', k17a, k17b, k17c);
+k17ok = k17a < 1e-12 && k17b < 0.005 && k17c;   % a k16b (KODJAV hatasa) kozolt szam, lasd a fejlecet
 
 % --- osszegzes --------------------------------------------------------------------------
 O = table();
@@ -493,7 +510,8 @@ O.K13_nesting = k13a; O.K13_fable_GDP1620 = k13b;
 O.K14_nesting = k14a; O.K14_korlat_maradek = k14b; O.K14_tartos_adossag_hiba = k14c;
 O.K15_preset_maxdiff = k15a; O.K15_sorrend = double(k15b);
 O.K16_alap_maxdiff = k16a; O.K16_kodjav_GDP1620_pp = k16b;
-for n = {'j1_preset', 'j2_preset', 'j2_sigw06', 'j2_szocho', 'j2_swaped', 'u_alap', 'u_sov1', 'u_kod0'}
+O.K17_nesting = k17a; O.K17_fable_maxelteres = k17b; O.K17_irany = double(k17c);
+for n = {'j1_preset', 'j2_preset', 'j2_sigw06', 'j2_szocho', 'j2_swaped', 'u_alap', 'u_sov1', 'u_kod0', 'u_biz', 'u_biz_fable', 'u_biz_nbc'}
     s = sor(n{1}); b = strrep(n{1}, '_preset', '');
     for v = {'GDP_1620', 'GNI_1620', 'C_1620', 'yE_1620', 'yD_1620', 'yL_1620', 'C_tartos', 'GDP_kozep'}
         O.([b '_' v{1}]) = s.(v{1});
@@ -520,10 +538,10 @@ writetable(O, fullfile(tab, 't69b_v13_osszegzes.csv'));
 disp(rows2vars(O));
 
 k6ok = k6 < 1e-12 && k6sav && ~k6regi;
-rendben = k1 == 0 && k2 < 1e-9 && all(T3.ok == 1) && all(G.ervenyes == 1) && k5 < 1e-10 && k6ok && k7 < 1e-12 && k8ok && k9ok && k10ok && k11ok && k12ok && k13ok && k14ok && k15ok && k16ok;
-fprintf('\nK1 %d  K2 %d  K3 %d  K4 %d  K5 %d  K6 %d  K7 %d  K8 %d  K9 %d  K10 %d  K11 %d  K12 %d  K13 %d  K14 %d  K15 %d  K16 %d  ->  %s\nKimenet: %s\n', k1 == 0, k2 < 1e-9, ...
-    all(T3.ok == 1), all(G.ervenyes == 1), k5 < 1e-10, k6ok, k7 < 1e-12, k8ok, k9ok, k10ok, k11ok, k12ok, k13ok, k14ok, k15ok, k16ok, char(string(rendben)), tab);
-assert(rendben, 'Legalabb egy elvaras (K1-K16) nem teljesult -- lasd fent.');
+rendben = k1 == 0 && k2 < 1e-9 && all(T3.ok == 1) && all(G.ervenyes == 1) && k5 < 1e-10 && k6ok && k7 < 1e-12 && k8ok && k9ok && k10ok && k11ok && k12ok && k13ok && k14ok && k15ok && k16ok && k17ok;
+fprintf('\nK1 %d  K2 %d  K3 %d  K4 %d  K5 %d  K6 %d  K7 %d  K8 %d  K9 %d  K10 %d  K11 %d  K12 %d  K13 %d  K14 %d  K15 %d  K16 %d  K17 %d  ->  %s\nKimenet: %s\n', k1 == 0, k2 < 1e-9, ...
+    all(T3.ok == 1), all(G.ervenyes == 1), k5 < 1e-10, k6ok, k7 < 1e-12, k8ok, k9ok, k10ok, k11ok, k12ok, k13ok, k14ok, k15ok, k16ok, k17ok, char(string(rendben)), tab);
+assert(rendben, 'Legalabb egy elvaras (K1-K17) nem teljesult -- lasd fent.');
 end
 
 % =====================================================================
@@ -556,7 +574,7 @@ function m = mutat_(R)
 konv = 2:13; kozep = 22:33; ab = 62:81;
 a = @(x, t) 100*mean(R.pa(x, t)); f = @(x) 100*R.ss(x);
 m.GDPkonv = a('y', konv); m.GDPkozep = a('y', kozep); m.GDP1620 = a('y', ab); m.GDPtartos = f('y');
-m.Ckozep = a('c', kozep); m.Ctartos = f('c');
+m.Ckozep = a('c', kozep); m.C1620 = a('c', ab); m.Ctartos = f('c');
 for j = 'EDL'
     m.(['y' j 'kozep']) = a(['y_' j], kozep); m.(['y' j '1620']) = a(['y_' j], ab);
     m.(['efp' j 'kozep']) = 40000*mean(R.pa(['efp_' j], kozep));

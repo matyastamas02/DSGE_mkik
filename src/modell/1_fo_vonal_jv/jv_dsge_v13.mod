@@ -190,6 +190,26 @@
  *    nwk. A valos (termelesi, export-, keresleti) parameterek maradnak. Azt meri,
  *    mennyit szamit a finanszirozas a keresleti oldalhoz kepest.
  *
+ * 15. UZLETI BERUHAZAS (M2, 2026-11-18): -DBIZBER=0|1 (alap 0)
+ *    A 2026-11-16-i Fable-valasz M2 pontja. A felarra (BGG) csak az uzleti
+ *    (S11) beruhazas reagal; a nem uzleti toke (lakas, allami) ROGZITETT
+ *    termelesi tenyezo. A toke jovedelemhanyada ketfele bomlik:
+ *      zb_j = SIB*zeta_j   (uzleti toke, reagal a felarra)
+ *      zf_j = zeta_j - zb_j (rogzitett tenyezo, arnyekara wz_j + z_j/rho_kz)
+ *    A munka- es az importhanyad (1-zeta_j, aa_j) valtozatlan, a zeta_j
+ *    parameter is (a sulyok belole szamolodnak).
+ *      mc_j = zb_j*rk_j + (1-zb_j)*wz_j + zf_j*z_j/rho_kz - a
+ *      z_j  = (rho_kz*zb_j*(rk_j - wz_j) + y_j - a)/(1-zf_j)
+ *      y    = sc*c + si*(SIB*ii + (1-SIB)*NBC*c) + sg*g + sx*xx - sm*im
+ *    (az y_d-ben ugyanigy a shd_i). A tokehozam valtozatlan:
+ *    zb*G*delta/(SIB*si) = zeta*G*delta/si.
+ *    -DSIB (alap 0.582): az S11 brutto allotoke-felhalmozasa az osszes
+ *        beruhazas aranyaban, Eurostat nasa_10_nf_tr P51G S11 / nama_10_gdp
+ *        P51G, HU 2017-2025 atlag (sav 0.540-0.612); a GDP aranyaban 14,7%.
+ *    -DNBC (alap 0): a nem uzleti beruhazas ennyiszer koveti a fogyasztast
+ *        (0 = exogen; 0.42 = a lakasberuhazas resze, Fable-erzekenyseg).
+ *    BIZBER=0 mellett bitre a korabbi.
+ *
  * 14. ALAPERTELMEZES (2026-11-16, csapatdontes): PRESET=2, SOVCSAT=2, KODJAV=1.
  *    A v12-vel bitre azonos regi alap: -DPRESET=0 -DSOVCSAT=1 -DKODJAV=0.
  *    -DKODJAV=0|1 (alap 1): harom kis javitas a 03_FABLE_JELENTES "apro" listajabol:
@@ -226,6 +246,16 @@
 @#endif
 @#ifndef KODJAV
   @#define KODJAV = 1
+@#endif
+// -DBIZBER (2026-11-18, M2): csak az uzleti beruhazas reagal a felarra (lasd fejlec 15.)
+@#ifndef BIZBER
+  @#define BIZBER = 0
+@#endif
+@#ifndef SIB
+  @#define SIB = 0.582
+@#endif
+@#ifndef NBC
+  @#define NBC = 0
 @#endif
 @#if PRESET == 1 || PRESET == 2
   @#define SSKONZ = 1
@@ -1712,6 +1742,14 @@ sw_tmp = nwk_E; nwk_E = nwk_D; nwk_D = sw_tmp;
 @#endif
 @#endif
 
+@#if BIZBER == 1
+// -DBIZBER=1 (M2): az uzleti toke resze es a rogzitett tenyezo (lasd fejlec 15.)
+parameters zb_E zb_D zb_L zf_E zf_D zf_L sib_bz nbc_bz;
+sib_bz = @{SIB}; nbc_bz = @{NBC};
+zb_E = sib_bz*zeta_E; zb_D = sib_bz*zeta_D; zb_L = sib_bz*zeta_L;
+zf_E = zeta_E - zb_E; zf_D = zeta_D - zb_D; zf_L = zeta_L - zb_L;
+@#endif
+
 model;
 
 // === 1. Haztartasok (JV, valtozatlan) ===================================
@@ -1911,9 +1949,15 @@ wz_D = aa_D*w + (1-aa_D)*rer;
 wz_L = aa_L*w + (1-aa_L)*rer;
 @#endif
 // Hatarkoltseg: sajat tokehozammal es sajat kompozittal.
+@#if BIZBER == 1
+mc_E = zb_E*rk_E + (1-zb_E)*wz_E + zf_E*z_E/rho_kz - a;
+mc_D = zb_D*rk_D + (1-zb_D)*wz_D + zf_D*z_D/rho_kz - a;
+mc_L = zb_L*rk_L + (1-zb_L)*wz_L + zf_L*z_L/rho_kz - a;
+@#else
 mc_E = zeta_E*rk_E + (1-zeta_E)*wz_E - a;
 mc_D = zeta_D*rk_D + (1-zeta_D)*wz_D - a;
 mc_L = zeta_L*rk_L + (1-zeta_L)*wz_L - a;
+@#endif
 // *** A MERET x PIAC SZETVALASZTAS LENYEGE ***
 // Minden tipus MINDKET piacon ertekesit: phi_j hanyadot exportal,
 // (1-phi_j)-t belfoldon. Igy a KKV is exportal es a nagyvallalat is
@@ -1925,9 +1969,15 @@ y_E = (1-phi_E)*d_E + phi_E*x_E;
 y_D = (1-phi_D)*d_D + phi_D*x_D;
 y_L = (1-phi_L)*d_L + phi_L*x_L;
 // Tenyezokereslet a SAJAT kibocsatasbol vezerelve.
+@#if BIZBER == 1
+z_E = (rho_kz*zb_E*(rk_E - wz_E) + y_E - a)/(1-zf_E);
+z_D = (rho_kz*zb_D*(rk_D - wz_D) + y_D - a)/(1-zf_D);
+z_L = (rho_kz*zb_L*(rk_L - wz_L) + y_L - a)/(1-zf_L);
+@#else
 z_E = rho_kz*zeta_E*(rk_E - wz_E) + y_E - a;
 z_D = rho_kz*zeta_D*(rk_D - wz_D) + y_D - a;
 z_L = rho_kz*zeta_L*(rk_L - wz_L) + y_L - a;
+@#endif
 @#if SZOCHO == 1
 l_E = z_E - rho_z*(wf - wz_E);
 l_D = z_D - rho_z*(wf - wz_D);
@@ -1992,7 +2042,11 @@ piw  = beta/(1+beta*vth_w)*piw(+1) + vth_w/(1+beta*vth_w)*piw(-1)
 w  = w(-1) + piw - infl;
 
 // === 6. Kereslet, kulkereskedelem (JV, valtozatlan) =====================
+@#if BIZBER == 1
+y_d = shd_c*c + shd_i*(sib_bz*ii + (1-sib_bz)*nbc_bz*c) + shd_g*g + shd_v*h_dx;
+@#else
 y_d = shd_c*c + shd_i*ii + shd_g*g + shd_v*h_dx;
+@#endif
 // TIPUSONKENTI hazai kereslet: CES-helyettesites a tipusok kozott.
 // (A normalizacio miatt sum(wd_j*d_j) = y_d automatikusan teljesul.)
 d_E = y_d - eps_ces*p_E;
@@ -2027,7 +2081,11 @@ x_L = hx*x_L(-1) + (1-hx)*(-mu_x*(p_L - rer)) + e_x_ar;
 xx = wx_E*x_E + wx_D*x_D + wx_L*x_L;
 px = wx_E*p_E + wx_D*p_D + wx_L*p_L;
 y_x = xx;
+@#if BIZBER == 1
+y  = sc*c + si*(sib_bz*ii + (1-sib_bz)*nbc_bz*c) + sg*g + sx*xx - sm*im;
+@#else
 y  = sc*c + si*ii + sg*g + sx*xx - sm*im;
+@#endif
 @#if FISCAL >= 1
 // -DFISCAL=1, tulajdonosi zaras (O2): a kulfoldiek altal tartott theta_f
 // resz utan fizetett tobblethozam a kulso poziciot terheli. Az elso tag a
