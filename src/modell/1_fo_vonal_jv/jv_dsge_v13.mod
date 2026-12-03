@@ -191,16 +191,18 @@
  *    mennyit szamit a finanszirozas a keresleti oldalhoz kepest.
  *
  * 16. A FELAR TOKEATTETEL-RUGALMASSAGA A BGG-SZERZODESBOL (M1, 2026-11-18):
+ *    FELRETEVE 2026-12-03: nem dolgozunk vele; lasd src/modell/felreteve_M1_M2/README.md
  *    -DCHIBGG=0|1 (alap 0). 1 = chi_j = CHIE / CHID / CHIL (alap 0.0503 /
  *    0.0448 / 0.0421): a BGG (1999) szerzodes mu = 0.12, eves felar 2% es a
  *    HITELES CEGEK tokeattetele mellett (lev_c = 1 + (lev - 1)/sbar_j;
  *    1.52 / 1.73 / 1.88; a sajattoke-arany helyett kozelitoleg az SBAR-arany).
- *    Szamitas: futtato/kalib_chi_bgg.m -> t74_chi_bgg.csv (sav: 3% felarral
+ *    Szamitas: src/modell/felreteve_M1_M2/kalib_chi_bgg.m -> t74_chi_bgg.csv (sav: 3% felarral
  *    0.064 / 0.057 / 0.053; a LEVKAM-tokeattetellel 0.062 / 0.065 / 0.056).
  *    A Fable-valasz M1 pontja; a lev_c, a felar es a csodrata Opten-merese
  *    meg hianyzik. 0 mellett a KALIB szimmetrikus 0.04 marad.
  *
  * 15. UZLETI BERUHAZAS (M2, 2026-11-18): -DBIZBER=0|1 (alap 0)
+ *    FELRETEVE 2026-12-03: nem dolgozunk vele; lasd src/modell/felreteve_M1_M2/README.md
  *    A 2026-11-16-i Fable-valasz M2 pontja. A felarra (BGG) csak az uzleti
  *    (S11) beruhazas reagal; a nem uzleti toke (lakas, allami) ROGZITETT
  *    termelesi tenyezo. A toke jovedelemhanyada ketfele bomlik:
@@ -257,7 +259,7 @@
 @#ifndef KODJAV
   @#define KODJAV = 1
 @#endif
-// -DBIZBER (2026-11-18, M2): csak az uzleti beruhazas reagal a felarra (lasd fejlec 15.)
+// -DBIZBER (2026-11-18, M2, FELRETEVE): csak az uzleti beruhazas reagal a felarra (lasd fejlec 15.)
 @#ifndef BIZBER
   @#define BIZBER = 0
 @#endif
@@ -267,7 +269,7 @@
 @#ifndef NBC
   @#define NBC = 0
 @#endif
-// -DCHIBGG (2026-11-18, M1): a chi_j a BGG-szerzodesbol (lasd fejlec 16.)
+// -DCHIBGG (2026-11-18, M1, FELRETEVE): a chi_j a BGG-szerzodesbol (lasd fejlec 16.)
 @#ifndef CHIBGG
   @#define CHIBGG = 0
 @#endif

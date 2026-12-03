@@ -11,7 +11,20 @@ ez még ötletelés fázisú vitaanyag, a végleges forrás később kerül be i
 
 ---
 
-## 🎯 A FŐ CSAPÁS (2026-11-12 óta): `jv_dsge_v13.mod`
+## 🏁 VÉGLEGES MODELL (2026-12-03 óta): Samu `v184`-e
+
+**A végleges modell Samu `v184`-es modellje:** `jv_dsge_helyi.mod`, a központi kapcsolókkal `-DTRADE=2 -DZDEC=1 -DRHOZ=0.9 -DZUIP=0.278 -DZEU=0.278`; makrók nélkül `jv_dsge_kozponti.mod`. **A repón kívül van**, Samu `codex/rogzites_v184/` mappájában. A csomag: `Downloads/finalizing_the_model.zip`.
+
+- **A bírálónak küldött technikai leírásnak ehhez kell egyeznie**, nem a v13-hoz. A leírás repón kívül marad.
+- **A v13 és az alábbi kapcsolói összevetésre maradnak.**
+- **Az M1 (`CHIBGG`) és az M2 (`BIZBER`) félretéve, nem dolgozunk vele:** `src/modell/felreteve_M1_M2/README.md`. Az M2 a leírásban korlátként szerepel.
+- **Fable-review a v184-ről és a leírásról:** `Downloads/fable_v184_review/` (2026-12-03).
+
+---
+
+## 🎯 A FŐ CSAPÁS (2026-11-12 – 2026-12-03): `jv_dsge_v13.mod`
+
+> ⚠ **2026-12-03 óta a végleges modell Samu `v184`-e** (lásd fent). Ez a szakasz a v13-ról szól.
 
 **Minden új munka erre a modellre épül** (`src/modell/1_fo_vonal_jv/jv_dsge_v13.mod`).
 A v13 a v12 másolata új kapcsolókkal: a háztartás–euró–fogyasztás rész és a
@@ -29,8 +42,8 @@ Az alap számai (16–20. év): GDP 0,17%, GNI 0,42%, fogyasztás 0,50%, belpiac
 | `-DNWKAM=1` / `-DLEVKAM=1` | a nettóvagyon-javítás csak a felárat hordozó kötelezettségrészre (Opten 0,52 / 0,52 / 0,51), illetve a tőkeáttétel a kamatozó adósságra. ⚠ A `NWKAM` Fable szerint nem következetes, a `LEVKAM` a helyes forma |
 | `-DSBAR=1` | a felárcsökkenés csak a hitellel rendelkező cégek tőkéjén hat (Opten 0,60 / 0,40 / 0,47) |
 | `-DDRULE=1` | célpályás adósságszabály (a végállapot nem függ a szabály sebességétől) |
-| `-DBIZBER=1` | **(2026-11-18, M2, alapból KI — csapatdöntés)** csak az üzleti (S11) beruházás reagál a felárra, a nem üzleti tőke rögzített tényező (`-DSIB` 0,582, `-DNBC`); 16–20. év GDP −0,05%, GNI 0,21%, fogyasztás 0,57% (`F21`) |
-| `-DCHIBGG=1` | **(2026-11-18, M1, alapból KI)** a felár tőkeáttétel-rugalmassága a BGG-szerződésből: `chi` 0,050 / 0,045 / 0,042 (`kalib_chi_bgg.m` → `t74`); 16–20. év GDP 0,16% (`F22`) |
+| `-DBIZBER=1` | **(2026-11-18, M2, alapból KI — 2026-12-03 óta FÉLRETÉVE, `src/modell/felreteve_M1_M2/`)** csak az üzleti (S11) beruházás reagál a felárra, a nem üzleti tőke rögzített tényező (`-DSIB` 0,582, `-DNBC`); 16–20. év GDP −0,05%, GNI 0,21%, fogyasztás 0,57% (`F21`) |
+| `-DCHIBGG=1` | **(2026-11-18, M1, alapból KI — 2026-12-03 óta FÉLRETÉVE)** a felár tőkeáttétel-rugalmassága a BGG-szerződésből: `chi` 0,050 / 0,045 / 0,042 (`felreteve_M1_M2/kalib_chi_bgg.m` → `t74`); 16–20. év GDP 0,16% (`F22`) |
 | `-DHHB=1\|2` | hitelfelvevő háztartás: puha korlát, illetve törlesztési korlát. ⚠ Az `1`-es formát Fable elvetette, a `2`-es a javasolt |
 | `-DSZOCHO=1` | a kamatmegtakarítás visszaadása szochón keresztül (forgatókönyv) |
 | `-DSHLNORM=1\|2` | a munkasúlyok összege 1 |

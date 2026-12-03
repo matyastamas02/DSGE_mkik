@@ -23,10 +23,10 @@
 % kozelites (Fable). A meres utan a MERT_* sorokat kell kitolteni.
 %
 % Kimenet: output/tables/t74_chi_bgg.csv
-% Futtatas: matlab -batch "cd('<repo>/src/modell/1_fo_vonal_jv/futtato'); kalib_chi_bgg"
+% Futtatas: matlab -batch "cd('<repo>/src/modell/felreteve_M1_M2'); kalib_chi_bgg"
 
 itt = fileparts(mfilename('fullpath'));
-repo = fileparts(fileparts(fileparts(fileparts(itt))));
+repo = fileparts(fileparts(fileparts(itt)));     % src/modell/felreteve_M1_M2 -> repo
 tab = fullfile(repo, 'output', 'tables');
 
 mu = 0.12; tipnev = 'EDL';

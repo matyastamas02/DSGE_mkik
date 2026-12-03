@@ -1,11 +1,34 @@
-# M2: csak az üzleti beruházás reagáljon a felárra (későbbre félretéve)
+# Félretéve: M2 (üzleti beruházás) és M1 (BGG-alapú `chi`)
 
-2026-12-03 · csapatdöntés: a bírálónak most küldött anyagba (Samu `v184`-es modellje) **nem építjük be**. Ez a jegyzet azt rögzíti, mire való, hol van, és mit kell majd vele csinálni.
+2026-12-03 · **ezzel a kóddal most nem dolgozunk.**
+
+> **A végleges modell Samu `v184`-es modellje** (`jv_dsge_helyi.mod`, illetve makrók nélkül `jv_dsge_kozponti.mod`; a repón kívül, Samu `codex/rogzites_v184/` mappájában). **A bírálónak küldött technikai leírásnak ehhez kell egyeznie.** Az itt leírt kód a v13-hoz készült, és nincs benne a végleges modellben.
+
+## Mi tartozik ide
+
+| Elem | Hol van | Megjegyzés |
+|---|---|---|
+| **M2: `-DBIZBER=1`** | `src/modell/1_fo_vonal_jv/jv_dsge_v13.mod`: fejléc 15. pont; makrók a 260. sor körül; egyenletek a `@#if BIZBER == 1` ágakban | alapból KI; a v13-on belül maradt, mert a makróágak onnan nem emelhetők ki |
+| **M1: `-DCHIBGG=1`** | ugyanott: fejléc 16. pont; makrók a 270. sor körül; a `@#if CHIBGG == 1` ág | alapból KI |
+| M1 kalibráció: `kalib_chi_bgg.m` | **ebben a mappában** | kimenet: `output/tables/t74_chi_bgg.csv` |
+| Ellenőrzés | `src/modell/1_fo_vonal_jv/futtato/check_v13.m`: K17; futások `u_biz*`, `u_chi*` | |
+| Regiszter | `docs/regiszter/allitasok.csv`: `F21` (M2), `F22` (M1); őrök a `smoke_test.m`-ben (`t69f`, `t74`) | |
+| Commitok | `e40ac47` (M2), `eec88e4` (M1) | |
+
+**M1 röviden.** A felár tőkeáttétel-rugalmassága a BGG-szerződésből, a hiteles cégek tőkeáttételére számolva: `chi` = 0,050 / 0,045 / 0,042 (E / D / L). Ez közel van a végleges modell 0,04-es értékéhez, a hatása kicsi: a v13-on a GDP 16–20. évi hatása 0,17%-ról 0,16%-ra megy. A végleges modellbe nem kell; ha a bíráló kérdezi a `chi` forrását, ez a válasz.
+
+A jegyzet többi része az M2-ről szól.
+
+---
+
+# M2: csak az üzleti beruházás reagáljon a felárra
+
+Csapatdöntés (2026-12-03): a bírálónak most küldött anyagba **nem építjük be**. Ez a rész azt rögzíti, mire való, és mit kell majd vele csinálni.
 
 ## Röviden
 
 - **Mi a gond, amit megold:** a modellben a teljes beruházás reagál a vállalati felár csökkenésére, a GDP 26,7%-a. Ebben lakás- és állami beruházás is van, amelyet nem a vállalati hitelkamat finanszíroz. Ezért a modell túlbecsli a tőkemélyítést, és vele az euró kibocsátási hatását.
-- **Hol van:** a `jv_dsge_v13.mod` `-DBIZBER=1` kapcsolója (alapból KI), commit `e40ac47`. Állítás: `F21`. Futtató: `futtato/check_v13.m` (K17).
+- **Hol van:** a `jv_dsge_v13.mod` `-DBIZBER=1` kapcsolója (alapból KI), commit `e40ac47`. Állítás: `F21`. Futtató: `src/modell/1_fo_vonal_jv/futtato/check_v13.m` (K17).
 - **Mekkora a hatása:** Samu `v184`-es központi modelljén a kibocsátási eredmények kb. a felükre esnek, a fogyasztási eredmények nőnek (lásd 3.).
 - **Mi a teendő később:** a végleges modellbe átültetni, kapcsolóként, regiszter-sorral és őrrel. Addig a leírásban és a tanulmányban **korlátként** kell szerepelnie.
 
@@ -73,12 +96,12 @@ Az átültetés ugyanez a hat sor plusz a két kiadási súly a `jv_dsge_kozpont
 1. **A bírálónak küldött leírásban korlátként szerepeljen.** Javasolt mondat: „A modellben a teljes beruházás reagál a vállalati felárra, beleértve a lakás- és az állami beruházást. Ez a tőkemélyítést, és vele a kibocsátási hatást, felfelé torzítja. Egy változatban, amelyben csak az üzleti beruházás reagál, a kibocsátási hatások kb. a felükre esnek, a fogyasztási hatás nő.”
 2. **A tanulmányban a kibocsátási számok mellett ugyanez a figyelmeztetés.**
 3. **A bíráló visszajelzése után:**
-   - átültetni a végleges modellbe kapcsolóként (alapból KI, amíg a csapat másként nem dönt);
+   - átültetni Samu végleges modelljébe kapcsolóként (alapból KI, amíg a csapat másként nem dönt); ehhez Samuval egyeztetni kell, mert az ő fájlja;
    - regiszter-sor (az `F21` mintájára) és SZINT-őr a füsttesztbe;
    - a központi változatba emelés csapatdöntés.
 
 ## Hivatkozások
 
-- `src/modell/1_fo_vonal_jv/jv_dsge_v13.mod`, fejléc 15. pont; `futtato/check_v13.m` (K17).
+- `src/modell/1_fo_vonal_jv/jv_dsge_v13.mod`, fejléc 15. pont; `src/modell/1_fo_vonal_jv/futtato/check_v13.m` (K17).
 - `docs/regiszter/allitasok.csv`: `F21`.
 - Az első Fable-review S1 pontja és a második válasz M2 pontja (a Fable-csomagokban, repón kívül).
