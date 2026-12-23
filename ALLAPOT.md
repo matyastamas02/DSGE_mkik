@@ -5,11 +5,11 @@
 
 # DSGE_mkik — állapotlap
 
-*Generálva a füstteszt 2026-11-18 16:10-kor futott eredményéből · commit `e40ac47` · ág `main`*
+*Generálva a füstteszt 2026-12-23 19:39-kor futott eredményéből · commit `9bd72b8` · ág `main`*
 
 **Fő modell:** `src/modell/1_fo_vonal_jv/jv_dsge_v09_access.mod` (Jakab–Világi mag). A `kkv_dsge_*` a referencia-vonal.
 
-**Őrök:** 221 rendben, 0 hiba.
+**Őrök:** 229 rendben, 0 hiba.
 
 ✅ **Minden „áll” állításnak van őre, és minden őr fut.**
 
@@ -17,7 +17,7 @@
 
 ## Mit állítunk ma
 
-### 🟢 Ami ÁLL — 36 db
+### 🟢 Ami ÁLL — 37 db
 
 *Ezekre lehet építeni a tanulmányban.*
 
@@ -201,7 +201,12 @@
 > bizonyíték: `t72b, t72` — — őr: ✅ `t72b SZINT: a haztartasi felar kapcsoloja tiszta bovites (alapag 2e-16, nulla atgyuruzes 0, analitikus adossag 0, BK 11/11)`
 > *2026-11-11 · Futtató: check_hhsp_v12.m (400 negyedéves horizont). Az alapértelmezés HHSP=0 és NUB=0,001 marad (csapatdöntés). A -DNUB EXTCLOSE≥1 mellett mindkét rezsimben hat; 1 pp éves GDP-arányos külső adósság a kamatot nu_b·1600 bp-vel emeli.*
 
-### 🟡 Ami FELTÉTELES — 23 db
+**A39.** A végleges modell (Samu v184, jv_dsge_kozponti.mod és jv_dsge_helyi.mod) változatlanul a repóban van (src/modell/0_vegleges_v184/eredeti, sha256-tal védve), mellette egy kalibrációs munkapéldány (kalibracio/jv_dsge_kalib.mod), amelynek modellblokkja betűre azonos az eredetivel, a paraméterei pedig a parameterek.csv-ből generált include-fájlból jönnek. A v184 oszloppal futtatva a munkapéldány pályái 1e-15-ön belül az eredeti futáséi, az eredeti futás pedig 5e-14-en belül visszaadja Samu kozponti_palyak.csv-jét; a központi eredmény (3–5. év / 61–80. negyedév): exportáló KKV 0,53/0,63, belpiaci KKV 0,81/0,71, nagyvállalat 0,40/0,37, GDP 0,62/0,75. Mindhárom rezsimben (forint, rögzített árfolyam, euró) BK-stabil, 17 instabil gyök / 17 előretekintő változó.
+
+> bizonyíték: `t75` — — őr: ✅ `t75 REGRESSZIO: a munkapeldany a v184 oszloppal az eredeti futas (1.2e-15) es Samu palyatablaja (5.2e-14)`
+> *2026-12-23 · A „16–20. év” Samu konvenciójában a 61–80. negyedév (a belépés után a 13–17. év); a belépéstől számolt 16–20. év (73–92. negyedév) a t75 _1620 oszlopaiban van. Az időzítés, a felárpálya és a hitelesség is a parameterek.csv-ből jön (forgatokonyv.inc).*
+
+### 🟡 Ami FELTÉTELES — 24 db
 
 *Csak a feltétellel együtt közölhető — küszöbformában, vagy az elfogadási feltétel kiírásával.*
 
@@ -319,6 +324,11 @@
 
 > bizonyíték: `t74, t69f` — — őr: ✅ `t69f SZINT: chi a BGG-szerzodesbol CHIBGG=1 (16-20. ev GDP +0.16%, 3%-os felarral +0.13%, BIZBER-rel -0.06%)`
 > *2026-11-18 · FELTÉTELES: a hiteles cégek tőkeáttétele közelítés (a sajáttőke-arány helyett az SBAR-arány), az állandósult felár (2%, sáv 3%) és a csődráta Opten-mérése még hiányzik. A chi a mostani alap 0,04-es értékének közelében van, ezért a fő eredményeket kevéssé mozdítja; a CHIBGG még nem az alap (csapatdöntés). Forrás: Fable-válasz M1 (2026-11-16); BGG (1999).*
+
+**F23.** A paraméter-Excel 2026-12-18-i „Claude” oszlopa (28 érdemi eltérés a v184-től; a kerekített átvételeket az import kiszűri) a v184-en: az euró hatása a 61–80. negyedévben exportáló KKV 0,45%, belpiaci KKV 1,20%, nagyvállalat 0,06%, GDP 0,66% (v184: 0,63 / 0,71 / 0,37 / 0,75); a nagyvállalat tartós hatása 0,07% (v184: 0,30%). A típusszintű elmozdulást három újramért Opten-paraméter viszi: lev_L (1,41 → 1,13) és sb_L (0,47 → 0,37) a nagyvállalatnál, sb_D (0,40 → 0,62) a belpiaci KKV-nál; az átlagos tőkehányad (0,233 → 0,27) emeli, a fii (2 → 8) a rövid távon csökkenti az eredményt. A sorrend (D > E > L) megmarad.
+
+> bizonyíték: `t75` — — őr: ✅ `t75 SZINT: Claude-javaslat (dec. 18) 61-80. negyedev E 0.45 D 1.20 L 0.06 GDP 0.66; L tartosan 0.07`
+> *2026-12-23 · FELTÉTELES: javaslat, nem elfogadott kalibráció. A lev és az sb újramérését az Opten-panellel független számítással ellenőrizni kell (a psi-t Tomi R-szkriptje megerősítette, a lev-et és az sb-t nem); a kapcsolt tartozás kihagyása definíciós döntés (vele lev_L 1,51). A javaslat a bbar_g-t és a pibar-t RF0-újraillesztés nélkül változtatja (t75b: rf0_illesztes FIGY). A phi_D cellája (0,047) ellentmond a saját megjegyzésének (0,0475).*
 
 ### 🔴 Amit VISSZAVONTUNK — 9 db
 
@@ -499,7 +509,7 @@
 
 ---
 
-## Őrök (221 db)
+## Őrök (229 db)
 
 *A füstteszt minden ellenőrzése. Ez a projekt egyetlen olyan nyilvántartása, ami nem tud némán elcsúszni: ha egy állítás megdől, itt megbukik egy sor.*
 
@@ -707,6 +717,14 @@
 - ✅ t69f SZINT: chi a BGG-szerzodesbol CHIBGG=1 (16-20. ev GDP +0.16%, 3%-os felarral +0.13%, BIZBER-rel -0.06%)
 - ✅ t74 BGG chi-kalibracio letezik
 - ✅ t74 SZINT: BGG chi (ellenorzes 0.0405; hiteles cegek, 2%: 0.0503 / 0.0448 / 0.0421)
+- ✅ t75 a v184 eredeti fajlja es a munkapeldany letezik
+- ✅ t75 SZERKEZET: a v184 eredeti .mod fajljai valtozatlanok (sha256)
+- ✅ t75 SZERKEZET: a munkapeldany modellblokkja beture azonos a v184-gyel
+- ✅ t75 kalibracios futasok letezik
+- ✅ t75 REGRESSZIO: a munkapeldany a v184 oszloppal az eredeti futas (1.2e-15) es Samu palyatablaja (5.2e-14)
+- ✅ t75 SZINT: v184 kozponti (3-5 / 61-80. negyedev) E 0.53/0.63 D 0.81/0.71 L 0.40/0.37 GDP 0.62/0.75
+- ✅ t75: mind a 15 valtozat megoldva es BK-stabil harom rezsimben
+- ✅ t75 SZINT: Claude-javaslat (dec. 18) 61-80. negyedev E 0.45 D 1.20 L 0.06 GDP 0.66; L tartosan 0.07
 - ✅ t53c dekomp BK-stressz letezik
 - ✅ t53c: mind a 45 PF/BK diagnosztika technikailag lefutott
 - ✅ t53c KORREKCIO: az OPTEN1 ACC100 racs pontosan 0/45 terminalis BK-stabil (gyok/elo=15/13)
@@ -725,6 +743,6 @@
 - ✅ t00 PHILLIPS: az aszimmetrikus arsokkok (eps_md / eps_mx) egyik szcenarioban sincsenek hajtva
 - ✅ t00 SZERKEZET: mind a 4 modell-vonal megvan, README-vel
 - ✅ t00 SZERKEZET: a FO MODELL a helyen van (1_fo_vonal_jv)
-- ✅ t00 SZERKEZET: minden futtato letezo .mod-ot hiv (49 futtato, 23 modell)
+- ✅ t00 SZERKEZET: minden futtato letezo .mod-ot hiv (48 futtato, 42 modell)
 
 </details>

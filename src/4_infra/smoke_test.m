@@ -1421,6 +1421,46 @@ if exist(t74, 'file') == 2
         c74('hiteles_cegek_felar2', 'L')), ok, hiba);
 end
 
+% --- t75: a vegleges modell (Samu v184) kalibracios kornyezete (src/modell/0_vegleges_v184) -------------
+v184d = fullfile(repo, 'src', 'modell', '0_vegleges_v184');
+ered = fullfile(v184d, 'eredeti', 'jv_dsge_kozponti.mod');
+kalm = fullfile(v184d, 'kalibracio', 'jv_dsge_kalib.mod');
+[ok, hiba] = ell(isfile(ered) && isfile(kalm), 't75 a v184 eredeti fajlja es a munkapeldany letezik', ok, hiba);
+if isfile(ered) && isfile(kalm)
+    h1 = sha256_(ered);
+    h2 = sha256_(fullfile(v184d, 'eredeti', 'jv_dsge_helyi.mod'));
+    [ok, hiba] = ell(strcmp(h1, 'd9e5d994889683d3fcb64d11f43bd1ab88498a8cd2de6c1cb0a8700ba377ec30') && ...
+        strcmp(h2, 'd63ea72099d7cd14983ce7dba0d5051f10a6cc61feec648827246811d46416f8'), ...
+        't75 SZERKEZET: a v184 eredeti .mod fajljai valtozatlanok (sha256)', ok, hiba);
+    mb = @(f) regexp(fileread(f), '(?ms)^model;.*?^end;', 'match', 'once');
+    [ok, hiba] = ell(~isempty(mb(ered)) && strcmp(mb(ered), mb(kalm)), ...
+        't75 SZERKEZET: a munkapeldany modellblokkja beture azonos a v184-gyel', ok, hiba);
+end
+t75 = fullfile(repo, 'output', 'tables', 't75_kalib_v184.csv');
+[ok, hiba] = ell(exist(t75, 'file') == 2, 't75 kalibracios futasok letezik', ok, hiba);
+if exist(t75, 'file') == 2
+    K75 = readtable(t75, 'TextType', 'string');
+    r0 = K75(K75.valtozat == "v184", :);
+    [ok, hiba] = ell(height(r0) == 1 && r0.max_elteres < 1e-10 && r0.max_elteres_samu_csv < 1e-10, ...
+        sprintf('t75 REGRESSZIO: a munkapeldany a v184 oszloppal az eredeti futas (%.1e) es Samu palyatablaja (%.1e)', ...
+        r0.max_elteres, r0.max_elteres_samu_csv), ok, hiba);
+    cel = [0.5299 0.6329 0.8053 0.7105 0.4014 0.3685 0.6230 0.7501];
+    van = [r0.E_35 r0.E_1620s r0.D_35 r0.D_1620s r0.L_35 r0.L_1620s r0.GDP_35 r0.GDP_1620s];
+    [ok, hiba] = ell(all(abs(van - cel) < 0.0005), sprintf(['t75 SZINT: v184 kozponti (3-5 / 61-80. negyedev) ' ...
+        'E %.2f/%.2f D %.2f/%.2f L %.2f/%.2f GDP %.2f/%.2f'], van), ok, hiba);
+    [ok, hiba] = ell(all(K75.status == 1) && all(K75.bk_forint == 1 & K75.bk_fix == 1 & K75.bk_euro == 1) && ...
+        all(K75.n_instabil == K75.n_elore), sprintf('t75: mind a %d valtozat megoldva es BK-stabil harom rezsimben', height(K75)), ok, hiba);
+    rc = K75(K75.valtozat == "claude20261218_mind", :);
+    if height(rc) == 1
+        van = [rc.E_1620s rc.D_1620s rc.L_1620s rc.GDP_1620s rc.L_tart];
+        cel = [0.45 1.20 0.06 0.66 0.07];
+        [ok, hiba] = ell(all(abs(van - cel) < 0.005), sprintf(['t75 SZINT: Claude-javaslat (dec. 18) ' ...
+            '61-80. negyedev E %.2f D %.2f L %.2f GDP %.2f; L tartosan %.2f'], van), ok, hiba);
+    else
+        [ok, hiba] = ell(false, 't75 SZINT: Claude-javaslat (dec. 18) sora hianyzik', ok, hiba);
+    end
+end
+
 t53c = fullfile(repo, 'output', 'tables', 't53c_dekomp_bk.csv');
 [ok, hiba] = ell(exist(t53c, 'file') == 2, 't53c dekomp BK-stressz letezik', ok, hiba);
 if exist(t53c, 'file') == 2
@@ -1673,6 +1713,18 @@ function [ok, hiba] = ell(feltetel, nev, ok, hiba)
         fprintf('  [HIBA]  %s\n', nev);
         hiba = hiba + 1;
     end
+end
+
+function h = sha256_(f)
+% a rendszer sajat eszkozevel (a MATLAB-ban nem mindig van Java): macOS/Linux shasum, Windows certutil
+if ispc
+    [st, out] = system(['certutil -hashfile "' f '" SHA256']);
+    t = regexp(out, '[0-9a-fA-F ]{64,}', 'match', 'once'); h = lower(strrep(t, ' ', ''));
+else
+    [st, out] = system(['shasum -a 256 "' f '"']);
+    h = lower(strtok(out));
+end
+if st ~= 0, h = ''; end
 end
 
 function require_columns_(T, required, label)

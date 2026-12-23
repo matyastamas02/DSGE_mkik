@@ -54,3 +54,6 @@ node_modules/
 
 # Word/Office ideiglenes zarolofajlok
 ~$*
+
+# --- v184 kalibracios kornyezet: generalt valtozat-mappak (kalib_general.m) ---
+src/modell/0_vegleges_v184/kalibracio/gen/

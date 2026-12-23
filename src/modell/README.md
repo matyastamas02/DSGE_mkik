@@ -1,10 +1,11 @@
 # DSGE-modellek (Dynare)
 
-> ## Négy vonal, négy mappa — 2026-08-16 óta
+> ## Öt mappa — 2026-12-23 óta (a `0_vegleges_v184` az új)
 >
 > | Mappa | Mi ez | Státusz |
 > |---|---|---|
-> | **[`1_fo_vonal_jv/`](1_fo_vonal_jv/)** | Jakab–Világi mag, háromtípusos. **A fő csapás (2026-11-12 óta): `jv_dsge_v13.mod`** | 🟢 élő |
+> | **[`0_vegleges_v184/`](0_vegleges_v184/)** | **A végleges modell (2026-12-03 óta): Samu `v184`-e** változatlanul (`eredeti/`) + a kalibrációs környezet (`kalibracio/`: `parameterek.csv` → futtatás, BK, ellenőrzések, `t75`) | 🟢 végleges |
+> | [`1_fo_vonal_jv/`](1_fo_vonal_jv/) | Jakab–Világi mag, háromtípusos. A fő csapás 2026-11-12 – 2026-12-03: `jv_dsge_v13.mod`; azóta összevetésre | 🟡 összevetés |
 > | [`2_referencia_eagle/`](2_referencia_eagle/) | EAGLE-HU mag — robusztussági összevetés | 🟡 referencia |
 > | [`3_archiv_korai_jv/`](3_archiv_korai_jv/) | meghaladott JV-lépcsők (v01–v05) + a `_stoch` nyitott tétel | ⚪ archív |
 > | [`4_app/`](4_app/) | a Streamlit-app futtató-modellje | 🟡 külön termék |

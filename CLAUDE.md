@@ -13,7 +13,11 @@ ez még ötletelés fázisú vitaanyag, a végleges forrás később kerül be i
 
 ## 🏁 VÉGLEGES MODELL (2026-12-03 óta): Samu `v184`-e
 
-**A végleges modell Samu `v184`-es modellje:** `jv_dsge_helyi.mod`, a központi kapcsolókkal `-DTRADE=2 -DZDEC=1 -DRHOZ=0.9 -DZUIP=0.278 -DZEU=0.278`; makrók nélkül `jv_dsge_kozponti.mod`. **A repón kívül van**, Samu `codex/rogzites_v184/` mappájában. A csomag: `Downloads/finalizing_the_model.zip`.
+**A végleges modell Samu `v184`-es modellje:** `jv_dsge_helyi.mod`, a központi kapcsolókkal `-DTRADE=2 -DZDEC=1 -DRHOZ=0.9 -DZUIP=0.278 -DZEU=0.278`; makrók nélkül `jv_dsge_kozponti.mod`. **2026-12-23 óta a repóban van:** [`src/modell/0_vegleges_v184/`](src/modell/0_vegleges_v184/README.md) (forrás: Samu `codex/rogzites_v184/`, csomag: `Downloads/finalizing_the_model.zip`).
+
+- **`eredeti/`: Samu fájljai változatlanul, a `.mod`-okat NEM írjuk át** (sha256-őr a füsttesztben).
+- **`kalibracio/`: a kalibrációs környezet.** Az egyetlen forrás a `parameterek.csv` (oszloponként egy kalibráció, üres cella = v184). A `jv_dsge_kalib.mod` az eredeti másolata, a paraméterek és a forgatókönyv generált include-ból jönnek; a modellblokkja betűre azonos az eredetivel. Futtatás: `kalib_futtat('<oszlop>')`, szabványfutás: `futtato_t75` → `t75`/`t75b` (eredmények 4 ablakban, BK három rezsimben, józansági ellenőrzések). A csapat Excel-jét a `kalib_excel_import.m` vezeti át; az Excel nem kerül a repóba. Állítások: `A39` (regresszió), `F23` (a dec. 18-i Claude-javaslat hatása).
+- ⚠ **Ablakjelölés:** a „16–20. év” Samu (és a v13) konvenciójában a 61–80. negyedév, vagyis a belépés után a 13–17. év. A belépéstől számolt 16–20. év a `t75` `_1620` oszlopa.
 
 - **A bírálónak küldött technikai leírásnak ehhez kell egyeznie**, nem a v13-hoz. A leírás repón kívül marad.
 - **A v13 és az alábbi kapcsolói összevetésre maradnak.**
