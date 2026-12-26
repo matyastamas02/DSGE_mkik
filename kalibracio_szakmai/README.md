@@ -7,6 +7,7 @@ Az értékek szakirodalomból és adatból jönnek, nem a modell eredményeiből
 | `parameterek_szakmai.csv` | paraméterenként: v184, szakmai érték, sáv, forrás, megjegyzés. A `valtozatlan` blokkban a v184 marad. |
 | `savok.csv` | a sávok szélei, ahogy lefutottak (a szakmai érték körül, egyenként) |
 | `hatas.csv` | az euró hatása (%): v184, blokkonként a v184-en, együtt, és a sávok szélein |
+| `erzekenyseg.py`, `erzekenyseg.csv` | egyenkénti érzékenység a szakmai értékek körül, minden paraméterre |
 | `opten_meres.py`, `opten_meres.csv` | az Opten-paraméterek újramérése (az adat nincs a repóban) |
 | `futtat.py`, `futtat_octave.m` | a futtató; Octave-ot és Dynare-t használ (6.0-val készült) |
 
