@@ -2,7 +2,8 @@
 
 Futtatás:  python3 erzekenyseg.py [kod ...]     (kód nélkül mind, ->  erzekenyseg.csv; kóddal csak kiírja)
 A lépés +10%. Kivétel: 0,91 és 1 között az 1-től való távolság csökken 10%-kal; a bruttó ráták +0,001;
-beta = 0,9925; az időpontok két negyedévvel tolódnak. Az eltérés százalékpont a szakmai változathoz képest.
+beta = 0,9925; az időpontok két negyedévvel tolódnak. Az azonosságok megmaradnak: az om_j és az shl_j súlyoknál a másik két
+típus arányosan igazodik, a GDP-arányoknál az import (az import lépésénél az export). Az eltérés százalékpont a szakmai változathoz képest.
 """
 import csv
 import os
@@ -25,12 +26,27 @@ def lepes(kod, x):
     return 1 - (1 - x)*0.9 if 0.91 < x < 1 else x*1.1
 
 
+def kiserlet(kod, ertek):
+    """A megváltozó paraméterek: maga a kod, és ami az azonosság miatt vele mozdul."""
+    uj = {kod: lepes(kod, ertek[kod])}
+    csoport, tipus = kod.rsplit('_', 1) if '_' in kod else (kod, '')
+    if csoport in ('om', 'shl') and tipus in ('E', 'D', 'L'):
+        tobbi = [f'{csoport}_{j}' for j in 'EDL' if j != tipus]
+        ossz = sum(ertek[k] for k in tobbi)
+        uj.update({k: ertek[k]*(1 - (uj[kod] - ertek[kod])/ossz) for k in tobbi})
+    elif kod in ('sc', 'si', 'sg', 'sx'):
+        uj['sm'] = ertek['sm'] + uj[kod] - ertek[kod]
+    elif kod == 'sm':
+        uj['sx'] = ertek['sx'] + uj[kod] - ertek[kod]
+    return uj
+
+
 def main():
     alap = tabla(os.path.join(KAL, 'parameterek.csv'))
     mind = {r['kod']: r['szakmai'] for r in tabla(os.path.join(ITT, 'parameterek_szakmai.csv')) if r['blokk'] != 'valtozatlan'}
     ertek = {r['kod']: float(eval(mind.get(r['kod'], r['v184']))) for r in alap}      # a CSV képletet is tartalmazhat
     kodok = sys.argv[1:] or [k for k in ertek if k != 't_bej']
-    lista = [('alap', mind)] + [(k, {**mind, k: lepes(k, ertek[k])}) for k in kodok]
+    lista = [('alap', mind)] + [(k, {**mind, **kiserlet(k, ertek)}) for k in kodok]
     with tempfile.TemporaryDirectory() as gy, ThreadPoolExecutor(os.cpu_count()) as ex:
         ered = list(ex.map(lambda a: futtat(*a, alap, gy), lista))
     sorok = [{'kod': r['valtozat'], 'alapertek': '%.6g' % ertek[r['valtozat']], 'kiserlet': '%.6g' % lepes(r['valtozat'], ertek[r['valtozat']]),

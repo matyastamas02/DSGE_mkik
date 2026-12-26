@@ -2,9 +2,10 @@
 
 Csak olvassa a src/modell/0_vegleges_v184/kalibracio fájljait, nem írja őket. Octave + Dynare kell hozzá.
 Futtatás:  python3 futtat.py            ->  hatas.csv
-Az ablakok: _35 a belépés utáni 3-5. év, _1620 a belépés utáni 16-20. év, _tart a 400. negyedév (%).
+Az ablakok: _35 a belépés utáni 3-5. év, _1620 a belépés utáni 16-20. év, _400 a 400. negyedév, _ss az állandósult állapot (%).
+A v184 és a csak_* változat az eredeti képletekkel fut, a szakmai_mind és a sávok a javított importsúlyokkal (importsuly_javitas).
 """
-import csv, json, os, subprocess, tempfile
+import csv, json, os, re, subprocess, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 ITT = os.path.dirname(os.path.abspath(__file__))
@@ -53,14 +54,28 @@ def forgatokonyv(ut, e):
         f.write(o)
 
 
-def futtat(nev, felulir, alap, gyoker):
+def importsuly_javitas(mod):
+    """A köztes import típussúlyai (shm_j): om_j*(1-zeta_j)*(1-aa_j) arányában.
+
+    Az eredeti képletből hiányzik az (1-zeta_j), pedig a típus importköltsége (1-zeta_j)*(1-aa_j), és a ka_ss is ezzel számol.
+    Csak a futtatáshoz készített másolatot módosítja, a repó .mod fájljait nem.
+    """
+    nevezo = ' + '.join(f'om_{j}*(1-zeta_{j})*(1-aa_{j})' for j in 'EDL')
+    for j in 'EDL':
+        mod, n = re.subn(rf'^shm_{j} = [^;]*;', f'shm_{j} = om_{j}*(1-zeta_{j})*(1-aa_{j})/({nevezo});', mod, flags=re.M)
+        if n != 1:
+            raise ValueError(f'shm_{j}: {n} találat a .mod fájlban')
+    return mod
+
+
+def futtat(nev, felulir, alap, gyoker, javitva=True):
     d = os.path.join(gyoker, nev)
     os.makedirs(d)
     v = {r['kod']: str(felulir.get(r['kod'], r['v184'])) for r in alap}
     with open(os.path.join(KAL, 'jv_dsge_kalib.mod'), encoding='utf-8') as f:
         mod = f.read()
     with open(os.path.join(d, 'm.mod'), 'w', encoding='utf-8') as f:
-        f.write(mod)
+        f.write(importsuly_javitas(mod) if javitva else mod)
     with open(os.path.join(d, 'parameterek.inc'), 'w') as f:
         f.writelines(f"{r['kod']} = {v[r['kod']]};\n" for r in alap if r['tipus'] != 'forgatokonyv')
     forgatokonyv(os.path.join(d, 'forgatokonyv.inc'), {r['kod']: float(v[r['kod']]) for r in alap if r['tipus'] == 'forgatokonyv'})
@@ -81,10 +96,11 @@ def main():
     savok = {}
     for r in tabla(os.path.join(ITT, 'savok.csv')):
         savok.setdefault(r['valtozat'], {})[r['kod']] = r['ertek']
-    lista = [('v184', {})] + [('csak_' + b, x) for b, x in blokkok.items()] + [('szakmai_mind', mind)]
-    lista += [('sav_' + n, {**mind, **x}) for n, x in savok.items()]
+    lista = [('v184', {}, False)] + [('csak_' + b, x, False) for b, x in blokkok.items()]
+    lista += [('csak_importsuly_javitas', {}, True), ('szakmai_mind', mind, True)]
+    lista += [('sav_' + n, {**mind, **x}, True) for n, x in savok.items()]
     with tempfile.TemporaryDirectory() as gy, ThreadPoolExecutor(os.cpu_count()) as ex:
-        ered = list(ex.map(lambda a: futtat(*a, alap, gy), lista))
+        ered = list(ex.map(lambda a: futtat(a[0], a[1], alap, gy, a[2]), lista))
     with open(os.path.join(ITT, 'hatas.csv'), 'w', newline='') as f:
         w = csv.DictWriter(f, ered[0].keys(), delimiter=';')
         w.writeheader()
