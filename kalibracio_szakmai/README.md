@@ -18,13 +18,14 @@ A belépés utáni 3–5. / 16–20. év, %:
 | | exportáló KKV | belpiaci KKV | nagyvállalat | GDP | fogyasztás |
 |---|---:|---:|---:|---:|---:|
 | v184 | 0,53 / 0,60 | 0,81 / 0,72 | 0,40 / 0,36 | 0,62 / 0,73 | 0,24 / 0,54 |
-| szakmai | 0,33 / 0,29 | 0,69 / 0,62 | 0,08 / −0,04 | 0,50 / 0,46 | 0,57 / 0,69 |
-| szakmai, nettó költségszerkezettel és a kamatozó kapcsolt tartozással | 0,50 / 0,54 | 0,82 / 0,75 | 0,38 / 0,31 | 0,75 / 0,78 | 0,37 / 0,57 |
+| szakmai | 0,45 / 0,49 | 0,78 / 0,69 | 0,22 / 0,21 | 0,62 / 0,67 | 0,41 / 0,59 |
+| szakmai, kapcsolt hitel nélkül | 0,33 / 0,29 | 0,69 / 0,62 | 0,08 / −0,04 | 0,50 / 0,46 | 0,57 / 0,69 |
+| szakmai, továbbeladott áru nélküli költségszerkezettel | 0,39 / 0,42 | 0,73 / 0,68 | 0,28 / 0,24 | 0,64 / 0,68 | 0,45 / 0,62 |
 
-- A 16–20. év nem a végállapot: a szakmai változat állandósult GDP-hatása 0,33, a fogyasztásé 0,95.
-- A nagyvállalat előjele a tőkeáttétel definícióján múlik.
-- Hozamkonvergencia nélkül (`sov_0`) a GDP-hatás 0,22, és a belpiaci KKV nem nyer (−0,04). A típusok sorrendje tehát ezen a feltevésen áll.
-- A fogyasztás a kereskedelmi hatáson múlik: τ = 0 mellett 0,21, τ = 6% mellett 1,17.
+- A tőkeáttétel (`lev_j`) a kapcsolt vállalkozásoktól kapott kamatozó hitelt is tartalmazza, a hiteles cégek aránya (`sb_j`) nem. Csapatdöntés, 2026-12-26.
+- A 16–20. év nem a végállapot: az állandósult GDP-hatás 0,55, a fogyasztásé 0,88.
+- A belpiaci KKV előnye a hozamkonvergencián áll: 90 bp-tal az exportáló KKV megelőzi a 16–20. évben (0,42 / 0,40), konvergencia nélkül a belpiaci KKV nem nyer (−0,04).
+- A fogyasztás a kereskedelmi hatáson múlik: τ = 0 mellett 0,10, τ = 6% mellett 1,07.
 
 ## Eltérés az eredeti képlettől
 
