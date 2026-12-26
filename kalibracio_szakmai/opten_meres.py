@@ -1,6 +1,7 @@
 """Tőkeáttétel (lev_j), a hiteles cégek tőkearánya (sb_j), költség- és létszámsúlyok az Opten-beszámolókból, 2017-2025.
 
-Futtatás:  python3 opten_meres.py <opten_beszamolok_2017_2025.parquet>   ->  opten_meres.csv
+Futtatás:  python3 opten_meres.py <__opten_20260903_tisztitva0917.xlsx>   ->  opten_meres.csv     (kb. 1 perc, python-calamine kell hozzá)
+Az „Alap lista” lap ágazata alapján a pénzügyi és a közigazgatási cégek kimaradnak.
 Minta: átlagosan legalább 10 fős cégek; L: átlagosan legalább 250 fő; E: a többi, ha az export legalább az árbevétel 50%-a; D: a maradék.
 Az egyszerűsített beszámoló (a D cég-évek 82%-a) nem részletezi a hiteleket; ezeket méret és hosszú lejáratú
 kötelezettség szerint hasonló, teljes beszámolót adó cégekből becsüljük.
@@ -19,7 +20,7 @@ HITEL = ['Hosszú lejáratra kapott kölcsönök', 'Átváltoztatható kötvény
          'Beruházási és fejlesztési hitelek', 'Egyéb hosszú lejáratú hitelek', 'Rövid lejáratú kölcsönök', 'Rövid lejáratú hitelek']
 KAPCSOLT = ['Tartós kötelezettségek kapcsolt vállalkozással szemben', 'Rövid lej. köt. kapcsolt vállalkozással szemben',
             'Hátrasorolt köt. kapcsolt vállalkozással szemben']
-MAS = {'Adószám': 'id', 'ESZKÖZÖK ÖSSZESEN': 'eszkoz', 'Saját tőke': 'st', 'Kötelezettségek': 'kot',
+MAS = {'Opten azonosító': 'id', 'ESZKÖZÖK ÖSSZESEN': 'eszkoz', 'Saját tőke': 'st', 'Kötelezettségek': 'kot',
        'HOSSZÚ LEJÁRATÚ KÖTELEZETTSÉGEK': 'hosszu', 'TÁRGYI ESZKÖZÖK': 'targyi', 'IMMATERIÁLIS JAVAK': 'immat',
        'Exportértékesítés nettó árbevétele': 'export', 'Értékesítés nettó árbevétele': 'arb', 'Létszám (fő)': 'fo',
        'Értékcsökkenési leírás': 'ecs', 'ÜZEMI /ÜZLETI/ TEVÉKENYSÉG EREDMÉNYE': 'uzemi',
@@ -28,7 +29,13 @@ MAS = {'Adószám': 'id', 'ESZKÖZÖK ÖSSZESEN': 'eszkoz', 'Saját tőke': 'st'
        'Fizetendő kamatok és kamatjellegű ráfordítások': 'kamat', 'Ebből: kapcsolt vállalkozásnak adott 3': 'kamat_kapcsolt'}
 HATAR = [0, 5e4, 1e5, 2e5, 5e5, 1e6, 2e6, 5e6, 1e7, np.inf]     # mérlegfőösszeg, ezer Ft
 
-d = pd.read_parquet(sys.argv[1], columns=HITEL + KAPCSOLT + list(MAS)).rename(columns=MAS)
+with pd.ExcelFile(sys.argv[1], engine='calamine') as f:
+    ceg = f.parse('Alap lista').set_index('Opten azonosító')['Nemzetgazdasági ág szövegesen']
+    d = f.parse('Beszámolók', usecols=HITEL + KAPCSOLT + list(MAS)).rename(columns=MAS)
+agazat = d.id.map(ceg)
+if agazat.isna().any():
+    raise ValueError('van beszámoló ágazat nélküli céggel')
+d = d[~agazat.str.contains('PÉNZÜGYI|KÖZIGAZGATÁS')]      # szöveg szerint: a betűkódok itt nem a szokásos NACE-betűk
 fo = d.groupby('id').fo.transform('mean')
 d = d[(fo >= 10) & (d.arb > 0)].assign(fo_atl=fo)
 d['tipus'] = np.where(d.fo_atl >= 250, 'L', np.where(d.export / d.arb >= .5, 'E', 'D'))
