@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Euró-modell kipróbáló</title>
+<meta name="claude:search" content="Interaktív gazdasági szimulátor magyarul: mit hozna az euró bevezetése az exportáló KKV-knak, a belpiaci KKV-knak és a nagyvállalatoknak. Csúszkákkal és számmezőkkel állíthatók a feltevések és egy DSGE-modell paraméterei, a modell minden változtatásra újrafut a böngészőben. Fekete-fehér oldal menta színű vezérlőpanellel, sávokkal és vonaldiagramokkal. Más néven: euró-kalkulátor, modellfelület, forgatókönyv-elemző.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0f0e);--ink:light-dark(#111,#f1f5f3);--halk:light-dark(#5a605d,#a3ada8);--vonal:light-dark(#dfe3e1,#2b322f);--mezo:light-dark(#b8f5d0,#143826);--mezoink:light-dark(#0b2417,#dcfbe8);--mezohalk:light-dark(#2f5a42,#a5d6ba);--mezovonal:light-dark(#8cd9ab,#2c6146);--ref:light-dark(#9aa19d,#737d78);--rossz:light-dark(#b3261e,#ff9a90)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.nagy{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4vw,44px)}h2{font-size:clamp(25px,3vw,34px)}h3{font-size:18px;line-height:1.25}
+p{margin:0;max-width:68ch}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.sav{padding:clamp(28px,4vw,56px) max(4vw,16px)}.sav>*{max-width:1240px;margin-inline:auto}
+.fej{padding-block:24px 20px}.fej div{display:grid;gap:8px}
+.halk{color:var(--halk);font-size:14px}
+.munka{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-block:1px solid var(--vonal)}
+.panel{background:var(--mezo);color:var(--mezoink);padding:20px max(16px,1.6vw) 24px max(4vw,16px,calc((100vw - 1240px)/2))}
+.eredm{padding:20px max(4vw,16px,calc((100vw - 1240px)/2)) 28px max(16px,2vw);display:grid;gap:18px;align-content:start}
+.evek{border-top:1px solid var(--vonal);padding:24px max(4vw,16px,calc((100vw - 1240px)/2)) 28px max(16px,2vw)}.evek h2{font-size:25px}
+.sor{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gomb{border:1px solid currentColor;background:none;min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;font-size:15px;font-weight:500}
+.gomb:disabled{opacity:.4;cursor:default}
+.gomb[aria-pressed=true],.gomb[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fulek{display:flex;margin:16px 0 4px;border-bottom:1px solid var(--mezovonal);overflow-x:auto}
+.fulek button{flex:none;border:0;background:none;min-height:44px;padding:0 12px;cursor:pointer;font-weight:500;font-size:15px;border-bottom:3px solid transparent}
+.fulek button[aria-selected=true]{border-color:currentColor;font-weight:600}
+label.cim,.cim{font-weight:600;font-size:15px}
+select,input[type=number],input[type=search]{min-height:44px;border:1px solid var(--mezovonal);background:var(--bg);color:var(--ink);border-radius:4px;padding:0 10px;font-size:16px;width:100%}
+.kal{display:grid;gap:4px;margin-bottom:12px}
+.csuszka{padding:12px 0 8px;border-bottom:1px solid var(--mezovonal)}
+.csuszka .f{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.csuszka output{font:700 20px "Space Grotesk",sans-serif;white-space:nowrap}
+.csuszka small,.megj{display:block;font-size:13.5px;line-height:1.4;color:var(--mezohalk)}
+.csuszka .a{display:flex;gap:12px;justify-content:space-between;align-items:start}
+.csuszka .vissza{flex:none;max-width:110px;text-align:right;line-height:1.3;border:0;background:none;text-decoration:underline;cursor:pointer;padding:0 0 6px;font-size:13.5px;visibility:hidden}
+.csuszka.mas .vissza{visibility:visible}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:32px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--mezoink);border-radius:2px}
+input[type=range]::-moz-range-track{height:4px;background:var(--mezoink);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--bg);border:3px solid var(--mezoink)}
+input[type=range]::-moz-range-thumb{width:19px;height:19px;border-radius:50%;background:var(--bg);border:3px solid var(--mezoink)}
+.tip{margin-top:16px}
+.param{max-height:640px;overflow-y:auto;margin-top:10px;padding-right:6px}
+.param h3{font-size:16px;margin:16px 0 4px}
+.param label{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:10px;align-items:center;padding:5px 0;font-size:14px;line-height:1.3}
+.param label.mas span{font-weight:600}
+.param code{font-size:13px;color:var(--mezohalk)}
+.nagy{font-size:clamp(23px,2.7vw,34px);line-height:1.15}
+.savok{display:grid;gap:14px}
+.savsor{display:grid;grid-template-columns:minmax(92px,150px) minmax(0,1fr) 76px;gap:12px;align-items:center;font-size:15px;line-height:1.25}
+.palya{position:relative;height:30px}
+.palya i{position:absolute;top:4px;height:22px;background:var(--ink)}
+.palya b{position:absolute;top:0;width:2px;height:30px;background:var(--ref);margin-left:-1px}
+.palya u{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--halk)}
+.palya i.p{border-radius:0 4px 4px 0}.palya i.n{border-radius:4px 0 0 4px;background:var(--rossz)}
+.savsor strong{font:700 20px "Space Grotesk",sans-serif;text-align:right}
+.savsor strong small{display:block;min-height:1.4em;font:400 13px Inter,sans-serif;color:var(--halk)}
+.jel{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--halk)}
+.jel span::before{content:"";display:inline-block;width:14px;height:10px;background:var(--ink);margin-right:7px}
+.jel span.r::before{width:2px;height:14px;background:var(--ref);vertical-align:-2px}
+.figy{border:2px solid var(--rossz);padding:10px 14px;border-radius:4px;font-size:15px}
+.figy:empty{display:none}
+.elavult{opacity:.3}
+.kis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:20px 20px;margin-top:18px}
+.kis svg{display:block;width:100%;height:170px;touch-action:pan-y}
+.kis h3{font-size:16px}
+svg text{font:13px Inter,sans-serif;fill:var(--halk)}
+.csat{display:grid;margin-top:20px;border-top:1px solid var(--vonal)}
+.csat article{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px 40px;padding:18px 0;border-bottom:1px solid var(--vonal)}
+.csat p{font-size:15px;margin-top:4px}
+.csat .savsor{grid-template-columns:112px minmax(0,1fr) 56px;font-size:14px}
+.csat .savok{gap:3px}.csat .palya{height:18px}.csat .palya i{top:4px;height:10px}.csat .palya u{top:-2px;bottom:-2px}
+.csat .savsor strong{font:600 14px Inter,sans-serif}
+.ketto{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:28px 48px;margin-top:18px}
+.ketto h3{margin-bottom:6px}.ketto p{font-size:15.5px}
+.zold{background:var(--mezo);color:var(--mezoink)}
+details{border-top:1px solid var(--vonal);padding:4px 0}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+summary::before{content:"+";width:22px;font-size:20px}details[open]>summary::before{content:"–"}
+.scroll{overflow-x:auto}pre{font-size:13px;line-height:1.5;margin:0 0 14px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--vonal)}th:first-child,td:first-child{text-align:left}th{font-weight:600}
+@media(max-width:860px){.munka{grid-template-columns:minmax(0,1fr)}.eredm{order:-1;padding-inline:max(4vw,16px);position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--vonal);padding-block:12px;gap:10px}.panel{padding-inline:max(4vw,16px)}.csat article{grid-template-columns:minmax(0,1fr)}.eredm .savok{gap:5px}.eredm .palya{height:20px}.eredm .palya i{top:3px;height:14px}.eredm .palya b{height:20px}.nagy{font-size:19px}.eredm .savsor strong{font-size:16px}.eredm .savsor strong small{display:none}.eredm .also{display:none}.savsor{font-size:14px;gap:8px;grid-template-columns:104px minmax(0,1fr) 62px}.param{max-height:65vh}.jobb{display:contents}.evek{padding-inline:max(4vw,16px)}.eredm .gomb{min-height:40px;padding-inline:10px;font-size:14px}}
+@media(max-width:860px) and (max-height:700px){.eredm{position:static}}
+</style></head><body>
+<header class="sav fej"><div><h1>Mit hozna az euró a magyar cégeknek?</h1>
+<p>Állítsa át a feltevéseket. A modell minden változtatásra újra lefut itt, a böngészőben, és megmutatja, mennyivel lenne magasabb vagy alacsonyabb a kibocsátás, mint euró nélkül.</p>
+<p class="halk">Munkaváltozat: a paraméterek értéke még nem végleges, a számok változhatnak.</p></div></header>
+<main>
+<div class="munka">
+<section class="panel" aria-label="Beállítások">
+<div class="kal"><label class="cim" for="kal">Kiinduló kalibráció</label><select id="kal"><option value="v184">Jelenlegi alapmodell (v184)</option><option value="uj">Új kalibrációs javaslat (még nem elfogadott)</option></select></div>
+<div class="kal"><label class="cim" for="forg">Kész forgatókönyv</label><select id="forg"></select></div>
+<div class="sor"><button class="gomb" id="visszavon">Visszavonás</button><button class="gomb" id="alap">Alaphelyzet</button></div>
+<div class="fulek" role="tablist" id="fulek"></div>
+<div id="vezerlo"></div>
+</section>
+<div class="jobb"><section class="eredm" aria-label="Eredmény">
+<div class="sor" id="ablakok" role="group" aria-label="Időszak"></div>
+<p class="nagy" id="mondat" aria-live="polite">A modell számol…</p>
+<div class="figy" id="figy" role="alert"></div>
+<div class="savok" id="fo"></div>
+<div class="jel"><span>a beállított eset</span><span class="r" id="refnev"></span></div>
+<p class="halk also">Százalékos eltérés az euró nélküli pályától. A hatás egyszeri szintemelkedés, nem évente ismétlődő növekedés. Az évek a belépéstől számítanak.</p>
+<div class="sor also"><button class="gomb" id="rogzit">Legyen ez az összehasonlítás alapja</button><button class="gomb" id="masol">Eredmények másolása</button></div>
+</section>
+<section class="evek"><h2>Hogyan alakul évről évre?</h2><p class="halk" style="margin-top:6px">Eltérés az euró nélküli pályától, %. Vastag vonal: a beállított eset, szürke: az összehasonlítás alapja. A függőleges vonal a belépés.</p><div class="kis" id="kis"></div></section></div></div>
+<section class="sav"><div><h2>Miből jön a hatás?</h2><p style="margin-top:8px">Az euró öt úton hat a cégekre a modellben. Az öt rész összege pontosan a teljes hatás <span id="csatablak"></span></p><div class="csat" id="csat"></div></div></section>
+<section class="sav zold"><div><h2>Így olvassa a modellt</h2><div class="ketto">
+<div><h3>Három cégtípus</h3><p>Az exportáló KKV főleg külföldre ad el, a belpiaci KKV szinte csak itthon, a nagyvállalat nagyjából fele-fele arányban. Eltér az importigényük, az eladósodottságuk és az is, hány cégnek van hitele.</p></div>
+<div><h3>Amiért a cégek egymásra is hatnak</h3><p>Ugyanazért a munkaerőért és vevőért versenyeznek. Ha az egyik típus gyorsan bővül, emelkednek a bérek, és ez a többinek költség. Ezért lehet egy jó hír az egyiknek rossz a másiknak.</p></div>
+<div><h3>A menetrend</h3><p>Bejelentés, árfolyam-rögzítés, belépés. A cégek előre néznek, ezért már a belépés előtt lépnek, de a bejelentett tervnek csak annyira hisznek, amennyire a hitelesség csúszka engedi.</p></div>
+<div><h3>Mit jelent a végállapot?</h3><p>Azt a szintet, ahová a gazdaság nagyon hosszú idő után beáll. Ez több évtized, ezért döntéshez inkább a 3–5. és a 16–20. évet érdemes nézni.</p></div>
+</div></div></section>
+<section class="sav"><div><h2>Amit ez a modell nem tud</h2><div class="ketto">
+<div><h3>Nem előrejelzés</h3><p>Azt mutatja meg, mi következik a beállított feltevésekből. Hogy az euró mennyivel csökkentené a hozamokat és mennyivel bővítené a kereskedelmet, az feltevés, nem a modell eredménye.</p></div>
+<div><h3>Nincsenek benne a mikrocégek</h3><p>A 10 fő alatti vállalkozások hiányoznak az adatokból. Az eredmény rájuk nem vihető át.</p></div>
+<div><h3>Felfelé torzíthat</h3><p>A modellben a lakásépítés és az állami beruházás is reagál a céges hitelkamatra. A valóságban ez kevésbé igaz, ezért a kibocsátási hatás kisebb lehet.</p></div>
+<div><h3>Hiányoznak költségek</h3><p>Nincs benne az átállás egyszeri költsége, és az sem, mit jelentene egy válságban, hogy nincs önálló kamatpolitika és árfolyam.</p></div>
+</div>
+<div style="margin-top:28px"><details><summary>Az eredmények táblázatban</summary><div class="scroll"><table id="tabla"></table></div></details>
+<details><summary>Honnan tudjuk, hogy jól számol?</summary><p style="padding-bottom:14px">Az oldal ugyanazokat az egyenleteket oldja meg, mint az eredeti Dynare-modell. Az alapmodell 400 negyedéves pályáit legalább tizenkét tizedesjegyig visszaadja, és további 74, eltérő beállítással lefuttatott Dynare-változattal is egyezik. Minden futás után ellenőrzi, hogy a megoldás egyértelmű és stabil-e. Ha nem az, figyelmeztet.</p></details>
+<details><summary>A modell egyenletei</summary><div class="scroll"><pre id="egy"></pre></div></details></div></div></section>
+</main>
+<script id="motor">
+// A v184-es modell egyenletei (src/modell/0_vegleges_v184), változtatás nélkül
+const MODELL = `c_o = habit/(1+habit)*c_o(-1) + 1/(1+habit)*c_o(+1) - (1-habit)/((1+habit)*sigma)*(r - infl(+1)) + e_c_ar;
+c_no = w + ll - tax_cash*(tax_debt + tax_auto)/(om_no*sc) - rev_cash*rev_disc/(om_no*sc) + ftrans/(om_no*sc);
+c = (1-om_no)*c_o + om_no*c_no;
+ret_E = (1-eps_qw)*rk_E + eps_qw*q_E - q_E(-1);
+ret_D = (1-eps_qw)*rk_D + eps_qw*q_D - q_D(-1);
+ret_L = (1-eps_qw)*rk_L + eps_qw*q_L - q_L(-1);
+ret_E(+1) = r - infl(+1) + efp_E + eps_q;
+ret_D(+1) = r - infl(+1) + efp_D + eps_q;
+ret_L(+1) = r - infl(+1) + efp_L + eps_q;
+efpA_E = chi_E*(q_E + k_E - nw_E) + sb_E*(tsov_E + tdpr)*sov;
+efpA_D = chi_D*(q_D + k_D - nw_D) + sb_D*(tsov_D + tdpr)*sov;
+efp_E = efpA_E - mu_acc_E*acc_E;
+efp_D = efpA_D - mu_acc_D*acc_D;
+acc_E = rho_acc*acc_E(-1) - lambda_acc_E*efpA_E;
+acc_D = rho_acc*acc_D(-1) - lambda_acc_D*efpA_D;
+efp_L = chi_L*(q_L + k_L - nw_L) + sb_L*(tsov_L + tdpr)*sov;
+nw_E = omega_nw*(nw_E(-1) + lev_E*(ret_E - (r(-1) - infl))) + omega_nw*(r(-1) - infl) - gam_nwx*(lev_E - 1)*(tsov_E + tdpr)*sov(-1);
+nw_D = omega_nw*(nw_D(-1) + lev_D*(ret_D - (r(-1) - infl))) + omega_nw*(r(-1) - infl) - gam_nwx*(lev_D - 1)*(tsov_D + tdpr)*sov(-1);
+nw_L = omega_nw*(nw_L(-1) + lev_L*(ret_L - (r(-1) - infl))) + omega_nw*(r(-1) - infl) - gam_nwx*(lev_L - 1)*(tsov_L + tdpr)*sov(-1);
+i_E = 1/(1+beta)*i_E(-1) + beta/(1+beta)*i_E(+1) + 1/((1+beta)*psi_E)*q_E + e_i_ar;
+i_D = 1/(1+beta)*i_D(-1) + beta/(1+beta)*i_D(+1) + 1/((1+beta)*psi_D)*q_D + e_i_ar;
+i_L = 1/(1+beta)*i_L(-1) + beta/(1+beta)*i_L(+1) + 1/((1+beta)*psi_L)*q_L + e_i_ar;
+k_E = (1-delta)*k_E(-1) + delta*i_E;
+k_D = (1-delta)*k_D(-1) + delta*i_D;
+k_L = (1-delta)*k_L(-1) + delta*i_L;
+k  = kw_E*k_E + kw_D*k_D + kw_L*k_L;
+ii = kw_E*i_E + kw_D*i_D + kw_L*i_L;
+wz_E = aa_E*w + (1-aa_E)*(rer - timp*ucr);
+wz_D = aa_D*w + (1-aa_D)*(rer - timp*ucr);
+wz_L = aa_L*w + (1-aa_L)*(rer - timp*ucr);
+mc_E = zeta_E*rk_E + (1-zeta_E)*wz_E - a;
+mc_D = zeta_D*rk_D + (1-zeta_D)*wz_D - a;
+mc_L = zeta_L*rk_L + (1-zeta_L)*wz_L - a;
+y_E = (1-phi_E)*d_E + phi_E*(x_E - texp*ucr);
+y_D = (1-phi_D)*d_D + phi_D*(xD_t - texp*ucr);
+y_L = (1-phi_L)*d_L + phi_L*(x_L - texp*ucr);
+z_E = rho_kz*zeta_E*(rk_E - wz_E) + y_E - a;
+z_D = rho_kz*zeta_D*(rk_D - wz_D) + y_D - a;
+z_L = rho_kz*zeta_L*(rk_L - wz_L) + y_L - a;
+l_E = z_E - rho_z*(w - wz_E);
+l_D = z_D - rho_z*(w - wz_D);
+l_L = z_L - rho_z*(w - wz_L);
+k_E(-1) = z_E - rho_kz*(rk_E - wz_E);
+k_D(-1) = z_D - rho_kz*(rk_D - wz_D);
+k_L(-1) = z_L - rho_kz*(rk_L - wz_L);
+ll = shl_E*l_E + shl_D*l_D + shl_L*l_L;
+im = shm_E*(z_E - rho_z*((rer - timp*ucr) - wz_E)) + shm_D*(z_D - rho_z*((rer - timp*ucr) - wz_D)) + shm_L*(z_L - rho_z*((rer - timp*ucr) - wz_L));
+pi_E = beta/(1+beta*vth_p)*pi_E(+1) + vth_p/(1+beta*vth_p)*pi_E(-1) + lam_p/(1+beta*vth_p)*(mc_E - p_E) + eps_md;
+pi_D = beta/(1+beta*vth_p)*pi_D(+1) + vth_p/(1+beta*vth_p)*pi_D(-1) + lam_p/(1+beta*vth_p)*(mc_D - p_D) + eps_md;
+pi_L = beta/(1+beta*vth_p)*pi_L(+1) + vth_p/(1+beta*vth_p)*pi_L(-1) + lam_p/(1+beta*vth_p)*(mc_L - p_L) + eps_md;
+p_E = p_E(-1) + pi_E - infl;
+p_D = p_D(-1) + pi_D - infl;
+p_L = p_L(-1) + pi_L - infl;
+0 = wd_E*p_E + wd_D*p_D + wd_L*p_L;
+pixf_E = beta/(1+beta*vth_x)*pixf_E(+1) + vth_x/(1+beta*vth_x)*pixf_E(-1) + lam_x/(1+beta*vth_x)*(mc_E - rer - texp*ucr - pxf_E);
+pxf_E = pxf_E(-1) + pixf_E;
+pixf_D = beta/(1+beta*vth_x)*pixf_D(+1) + vth_x/(1+beta*vth_x)*pixf_D(-1) + lam_x/(1+beta*vth_x)*(mc_D - rer - texp*ucr - pxf_D);
+pxf_D = pxf_D(-1) + pixf_D;
+pixf_L = beta/(1+beta*vth_x)*pixf_L(+1) + vth_x/(1+beta*vth_x)*pixf_L(-1) + lam_x/(1+beta*vth_x)*(mc_L - rer - texp*ucr - pxf_L);
+pxf_L = pxf_L(-1) + pixf_L;
+piw  = beta/(1+beta*vth_w)*piw(+1) + vth_w/(1+beta*vth_w)*piw(-1) + lam_w/(1+beta*vth_w)*(sigma/(1-habit)*(c - habit*c(-1)) + fii*ll - w) + e_w_ar;
+w  = w(-1) + piw - infl;
+y_d = shd_c*c + shd_i*ii + shd_g*g;
+d_E = y_d + sf_E*eta_m*(rer - tfin*ucr) - eps_ces*p_E - sf_E/(1-sf_E)*(v_F + ew_E*n_F);
+d_D = y_d + sf_D*eta_m*(rer - tfin*ucr) - eps_ces*p_D - sf_D/(1-sf_D)*(v_F + ew_D*n_F);
+d_L = y_d + sf_L*eta_m*(rer - tfin*ucr) - eps_ces*p_L - sf_L/(1-sf_L)*(v_F + ew_L*n_F);
+mf = y_d - eta_m*(mw_E*(1-sf_E)+mw_D*(1-sf_D)+mw_L*(1-sf_L))*(rer - tfin*ucr) + v_F + n_F;
+v_F = hx*v_F(-1) + (1-hx)*tmf*ucr;
+n_F = (1-dx_x)*n_F(-1) + dx_x*entry_f*ucr;
+x_E = hx*x_E(-1) - mu_x_E*pxf_E + (1-hx)*trd_E*ucr + e_x_ar;
+x_D = hx*x_D(-1) - mu_x_D*pxf_D + (1-hx)*trd_D*ucr + e_x_ar;
+x_L = hx*x_L(-1) - mu_x_L*pxf_L + (1-hx)*trd_L*ucr + e_x_ar;
+xx = wx_E*x_E + wx_D*xD_t + wx_L*x_L;
+n_xD = (1-dx_x)*n_xD(-1) + dx_x*entry_d*ucr;
+xD_t = x_D + n_xD;
+px = wx_E*(pxf_E + rer) + wx_D*(pxf_D + rer) + wx_L*(pxf_L + rer);
+y  = sc*c + si*ii + sg*g + sx*xx - sm*(1-fsh)*im - sm*fsh*mf;
+bstar = (1/beta)*bstar(-1) + sx*(px + xx) - (sm*(1-fsh)*(rer - timp*ucr + im) + sm*fsh*(rer - tfin*ucr + mf)) - fpay;
+rev_disc = eps_revenue;
+ftrans   = eps_ftrans;
+rs = r + kap_x*sov - fxsh*(1-uni)*r - (1-fxsh)*eurm*(gap_hx - gap_inf);
+rgn = (1-rho_n)*rs + rho_n*rgn(+1);
+rgef = rho_m*rgef(-1) + (1-rho_m)*rgn;
+intg = bbar_g/pg*rgef(-1);
+bg = qbar*bg(-1) + intg + qbar*bbar_x*dep - qbar*bbar_g*infl + sg*g + ftrans - tls;
+gdp_price = sx*px - sm*rer;
+tax_auto  = tax_ratio*tax_elasticity*(y + gdp_price);
+tax_debt  = (1-tax_pause)*( rho_T*tax_debt(-1) + (1-rho_T)*(intg + qbar*bbar_x*dep - qbar*bbar_g*infl + sg*g + ftrans + (qbar-1)*(bbar_g*(y(-1) + gdp_price(-1)) + debt_target(-1)) - tax_auto - rev_disc) + phi_b*(bg(-1) - (bbar_g*(y(-1) + gdp_price(-1)) + debt_target(-1))) );
+tls       = tax_debt + tax_auto + rev_disc;
+fpay = spbar/pg*thbar*bg(-1) + theta_f*intg - theta_dep*dep;
+pb     = tls - sg*g - ftrans;
+intexp = intg + bg(-1)*(rgbar-1)/pg;
+bal    = pb - intexp;
+dbg    = bg - bg(-1);
+gvt    = qbar*bbar_x*dep - qbar*bbar_g*infl + bg(-1)*(qbar-1-(rgbar-1)/pg);
+gainf  = -theta_f*intg;
+dtrf   = (1-theta_f)*intg;
+fsav   = -intg;
+bgy    = bg/4;
+bgy_ratio = (bg - bbar_g*(y + gdp_price))/4;
+(1-ufx)*(r - gam_i*r(-1) - (1-gam_i)*phi_pi*infl - eps_r) + (ufx-uni)*(r - dep(+1) + nu_b*bstar - zsov_uip*sov - e_pr_ar) + uni*(r - zsov_eu*zd(-1)*sov + nu_uni*bstar) = 0;
+(1-ufx)*(r - dep(+1) + nu_b*bstar - zsov_uip*sov - e_pr_ar) + ufx*dep = 0;
+rer = rer(-1) + dep - infl;
+zd = (1-uni) + uni*rho_zd*zd(-1);
+a       = rho_a*a(-1) + eps_a;
+e_x_ar  = rho_x*e_x_ar(-1) + eps_x;
+e_c_ar  = rho_c*e_c_ar(-1) + eps_c;
+e_w_ar  = rho_w*e_w_ar(-1) + eps_w;
+e_i_ar  = rho_i*e_i_ar(-1) + eps_i;
+e_pr_ar = rho_pr*e_pr_ar(-1) + eps_pr;
+e_mx_ar = rho_mx*e_mx_ar(-1) + eps_mx;
+g       = rho_g*g(-1) + eps_g;`;
+// A származtatott paraméterek képletei, ugyanonnan
+const SZARMAZTATOTT = `lam_p = (1-xi_p)*(1-beta*xi_p)/xi_p;
+lam_x = (1-xi_x)*(1-beta*xi_x)/xi_x;
+lam_w = (1-xi_w)*(1-beta*xi_w)/(xi_w*(1+theta_w*fii));
+eps_qw = (1-delta)/(1/beta + efp_ss);
+gam_nwx = omega_nw;
+shd_c = sc/(sc+si+sg);
+shd_i = si/(sc+si+sg);
+shd_g = sg/(sc+si+sg);
+wd_E = om_E*(1-phi_E)/(om_E*(1-phi_E)+om_D*(1-phi_D)+om_L*(1-phi_L));
+wd_D = om_D*(1-phi_D)/(om_E*(1-phi_E)+om_D*(1-phi_D)+om_L*(1-phi_L));
+wd_L = om_L*(1-phi_L)/(om_E*(1-phi_E)+om_D*(1-phi_D)+om_L*(1-phi_L));
+wx_E = om_E*phi_E/(om_E*phi_E+om_D*phi_D+om_L*phi_L);
+wx_D = om_D*phi_D/(om_E*phi_E+om_D*phi_D+om_L*phi_L);
+wx_L = om_L*phi_L/(om_E*phi_E+om_D*phi_D+om_L*phi_L);
+kz_ss  = zeta_atlag*(om_E+om_D+om_L)/(om_E*zeta_E + om_D*zeta_D + om_L*zeta_L);
+zeta_E = kz_ss*zeta_E;
+zeta_D = kz_ss*zeta_D;
+zeta_L = kz_ss*zeta_L;
+impq_ss = sm*(1-fsh)/(sc+si+sg+sx-sm*fsh);
+ka_ss  = (om_E*(1-zeta_E) + om_D*(1-zeta_D) + om_L*(1-zeta_L) - impq_ss*(om_E+om_D+om_L)) /(om_E*(1-zeta_E)*aa_E + om_D*(1-zeta_D)*aa_D + om_L*(1-zeta_L)*aa_L);
+aa_E = ka_ss*aa_E;
+aa_D = ka_ss*aa_D;
+aa_L = ka_ss*aa_L;
+shm_E = om_E*(1-aa_E)/(om_E*(1-aa_E)+om_D*(1-aa_D)+om_L*(1-aa_L));
+shm_D = om_D*(1-aa_D)/(om_E*(1-aa_E)+om_D*(1-aa_D)+om_L*(1-aa_L));
+shm_L = om_L*(1-aa_L)/(om_E*(1-aa_E)+om_D*(1-aa_D)+om_L*(1-aa_L));
+kw_E = om_E*zeta_E/(om_E*zeta_E+om_D*zeta_D+om_L*zeta_L);
+kw_D = om_D*zeta_D/(om_E*zeta_E+om_D*zeta_D+om_L*zeta_L);
+kw_L = om_L*zeta_L/(om_E*zeta_E+om_D*zeta_D+om_L*zeta_L);
+mw_E = wd_E*sf_E/(1-sf_E)/(wd_E*sf_E/(1-sf_E)+wd_D*sf_D/(1-sf_D)+wd_L*sf_L/(1-sf_L));
+mw_D = wd_D*sf_D/(1-sf_D)/(wd_E*sf_E/(1-sf_E)+wd_D*sf_D/(1-sf_D)+wd_L*sf_L/(1-sf_L));
+mw_L = wd_L*sf_L/(1-sf_L)/(wd_E*sf_E/(1-sf_E)+wd_D*sf_D/(1-sf_D)+wd_L*sf_L/(1-sf_L));
+mu_x_L = mu_x/(mux_arany*(wx_E + wx_D) + wx_L);
+mu_x_E = mux_arany*mu_x_L;
+mu_x_D = mux_arany*mu_x_L;
+trd = 0.586*0*(1-0.25);
+trd_E = trd*mu_x_E/mu_x;
+trd_D = trd*mu_x_D/mu_x;
+trd_L = trd*mu_x_L/mu_x;
+entry_d = 0.586*0*0.25/wx_D;
+dx_x = 0.025;
+timp = ea_imp*tau_euro/theta_ker;
+texp = ea_exp*tau_euro/theta_ker;
+tfin = ea_fin*tau_euro/theta_ker;
+tmf = 0.6*0*(1-0.25);
+entry_f = 0.6*0*0.25;
+ew_E = 1/(mw_E + mw_D);
+ew_D = ew_E;
+ew_L = 0;
+bbar_h = (1-fxsh)*bbar_g;
+bbar_x = fxsh*bbar_g;
+pg = pibar*gambar;
+qbar = rgbar/pg;
+spbar = rgbar - 1/beta;
+phi_b = qbar - 2^(-1/felezes_H);
+thbar = theta_h*(1-fxsh) + thx_fx*fxsh;
+theta_dep = theta_h*bbar_h/(beta*pg);
+nu_nf = (sc+si+sg - sm*fsh - sm*fsh/(wd_E*sf_E/(1-sf_E)+wd_D*sf_D/(1-sf_D)+wd_L*sf_L/(1-sf_L)))/(sc+si+sg);
+nwb_E = lev_E*sb_E - (lev_E - 1);
+nwb_D = lev_D*sb_D - (lev_D - 1);
+nwb_L = lev_L*sb_L - (lev_L - 1);`;
+// Paraméterek: kód, csoport, név, v184-érték, új javaslat (null: marad a v184)
+const PARAM = [
+  ["habit", "haztartas", "Szokásperzisztencia", 0.646, null],
+  ["sigma", "haztartas", "A fogyasztás határhasznának rugalmassága", 1.814, null],
+  ["om_no", "haztartas", "A likviditáskorlátos háztartások aránya", 0.25, 0.31],
+  ["tax_cash", "haztartas", "Az adósságszabály szerinti és az automatikus bevétel likviditáskorlátos háztartásokra eső hányada", 0.25, 0.31],
+  ["rev_cash", "haztartas", "A diszkrecionális bevétel likviditáskorlátos háztartásokra eső hányada", 0.25, 0.31],
+  ["beta", "alap", "Diszkonttényező", 0.99, null],
+  ["delta", "alap", "Amortizációs ráta", 0.025, null],
+  ["efp_ss", "alap", "A külső finanszírozási felár állandósult értéke", 0.005, null],
+  ["chi_E", "akcelerator", "A felár tőkeáttétel szerinti rugalmassága, exportáló KKV", 0.04, null],
+  ["chi_D", "akcelerator", "A felár tőkeáttétel szerinti rugalmassága, belföldi piacra termelő KKV", 0.04, null],
+  ["chi_L", "akcelerator", "A felár tőkeáttétel szerinti rugalmassága, nagyvállalat", 0.04, null],
+  ["lev_E", "tokeattetel", "Tőkeáttétel a kamatozó adósságon, exportáló KKV", 1.31487921, 1.389],
+  ["lev_D", "tokeattetel", "Tőkeáttétel a kamatozó adósságon, belföldi piacra termelő KKV", 1.29090493, 1.375],
+  ["lev_L", "tokeattetel", "Tőkeáttétel a kamatozó adósságon, nagyvállalat", 1.41166342, 1.4],
+  ["sb_E", "hiteles_tokearany", "A hitellel rendelkező cégek tőkearánya, exportáló KKV", 0.6, 0.6],
+  ["sb_D", "hiteles_tokearany", "A hitellel rendelkező cégek tőkearánya, belföldi piacra termelő KKV", 0.4, 0.64],
+  ["sb_L", "hiteles_tokearany", "A hitellel rendelkező cégek tőkearánya, nagyvállalat", 0.47, 0.36],
+  ["tsov_E", "felar_athatas", "A szuverén felár átgyűrűzése a vállalati felárba, exportáló KKV", 0.175, null],
+  ["tsov_D", "felar_athatas", "A szuverén felár átgyűrűzése a vállalati felárba, belföldi piacra termelő KKV", 0.175, null],
+  ["tsov_L", "felar_athatas", "A szuverén felár átgyűrűzése a vállalati felárba, nagyvállalat", 0.175, null],
+  ["tdpr", "felar_athatas", "A forint devizaprémiuma a vállalati felárban", 0.325, 0.225],
+  ["omega_nw", "nettovagyon", "A nettó vagyon perzisztenciája", 0.95, 0.9826],
+  ["mu_acc_E", "hozzaferes", "A hitelkorlát ára, exportáló KKV", 0.0051, null],
+  ["mu_acc_D", "hozzaferes", "A hitelkorlát ára, belföldi piacra termelő KKV", 0.0116, null],
+  ["lambda_acc_E", "hozzaferes", "A hitelhez jutók tőkesúlyának érzékenysége a felárra, exportáló KKV", 2.0, null],
+  ["lambda_acc_D", "hozzaferes", "A hitelhez jutók tőkesúlyának érzékenysége a felárra, belföldi piacra termelő KKV", 2.5, null],
+  ["rho_acc", "hozzaferes", "A hitelhez jutók tőkesúlyának perzisztenciája", 0.85, null],
+  ["psi_E", "beruhazas", "A beruházás igazítási költsége, exportáló KKV", 8.0, null],
+  ["psi_D", "beruhazas", "A beruházás igazítási költsége, belföldi piacra termelő KKV", 8.43, null],
+  ["psi_L", "beruhazas", "A beruházás igazítási költsége, nagyvállalat", 13.0, null],
+  ["om_E", "sulyok", "A típus súlya a vállalati kibocsátásban, exportáló KKV", 0.0825, null],
+  ["om_D", "sulyok", "A típus súlya a vállalati kibocsátásban, belföldi piacra termelő KKV", 0.3815, null],
+  ["om_L", "sulyok", "A típus súlya a vállalati kibocsátásban, nagyvállalat", 0.5361, null],
+  ["phi_E", "sulyok", "Exporthányad, exportáló KKV", 0.803, null],
+  ["phi_D", "sulyok", "Exporthányad, belföldi piacra termelő KKV", 0.0475, null],
+  ["phi_L", "sulyok", "Exporthányad, nagyvállalat", 0.4849, null],
+  ["zeta_E", "tokehanyad", "A tőke súlya a termelésben, exportáló KKV", 0.071, 0.0701],
+  ["zeta_D", "tokehanyad", "A tőke súlya a termelésben, belföldi piacra termelő KKV", 0.116, 0.0975],
+  ["zeta_L", "tokehanyad", "A tőke súlya a termelésben, nagyvállalat", 0.087, 0.0856],
+  ["zeta_atlag", "tokehanyad", "Átlagos tőkehányad", 0.233, 0.27],
+  ["aa_E", "importintenzitas", "A munka súlya a munka–import kompozitban, exportáló KKV", 0.1183, null],
+  ["aa_D", "importintenzitas", "A munka súlya a munka–import kompozitban, belföldi piacra termelő KKV", 0.1447, null],
+  ["aa_L", "importintenzitas", "A munka súlya a munka–import kompozitban, nagyvállalat", 0.1388, null],
+  ["rho_kz", "termeles", "A tőke és a kompozit közötti helyettesítési rugalmasság", 0.8, null],
+  ["rho_z", "termeles", "A munka és az importált input közötti helyettesítési rugalmasság", 0.5, null],
+  ["shl_E", "foglalkoztatas", "A típus súlya a foglalkoztatásban, exportáló KKV", 0.05666542195668408, null],
+  ["shl_D", "foglalkoztatas", "A típus súlya a foglalkoztatásban, belföldi piacra termelő KKV", 0.5237117251680358, null],
+  ["shl_L", "foglalkoztatas", "A típus súlya a foglalkoztatásban, nagyvállalat", 0.41962285287528, null],
+  ["xi_p", "arak", "A belföldi árak ragadóssága", 0.921, null],
+  ["vth_p", "arak", "A belföldi árak indexálása", 0.431, null],
+  ["xi_x", "arak", "Az exportár ragadóssága", 0.81, null],
+  ["vth_x", "arak", "Az exportár indexálása", 0.494, null],
+  ["xi_w", "berek", "A bérek ragadóssága", 0.657, 0.8016],
+  ["vth_w", "berek", "A bérek indexálása", 0.185, null],
+  ["theta_w", "berek", "A munkafajták közötti helyettesítési rugalmasság", 3.0, null],
+  ["fii", "berek", "A munkakínálati rugalmasság reciproka", 2.0, 2.0],
+  ["eps_ces", "kereslet", "A típusok közötti helyettesítési rugalmasság", 6, 5.4],
+  ["sf_E", "importhanyad", "Az import aránya a típus belföldi piacán, exportáló KKV", 0.4632, null],
+  ["sf_D", "importhanyad", "Az import aránya a típus belföldi piacán, belföldi piacra termelő KKV", 0.2806, null],
+  ["sf_L", "importhanyad", "Az import aránya a típus belföldi piacán, nagyvállalat", 0.3841, null],
+  ["eta_m", "kereslet", "A hazai és az importált termék közötti helyettesítési rugalmasság", 1, 2.0],
+  ["hx", "export", "Az exportkereslet alkalmazkodásának lassúsága", 0.507, null],
+  ["mu_x", "export", "Az exportkereslet aggregált azonnali árrugalmassága", 0.534, null],
+  ["mux_arany", "export", "A KKV-k és a nagyvállalatok exportár-rugalmasságának aránya", 2, null],
+  ["tau_euro", "kereskedelem", "Az euró kereskedelemnövelő hatása", 0.03, null],
+  ["theta_ker", "kereskedelem", "A kereskedelem költségrugalmassága", 5, null],
+  ["ea_exp", "kereskedelem", "Az euróövezet részesedése az exportban", 0.586, null],
+  ["ea_imp", "kereskedelem", "Az euróövezet részesedése a köztes importban", 0.533, null],
+  ["ea_fin", "kereskedelem", "Az euróövezet részesedése a végső importban", 0.6, null],
+  ["sc", "gdp_aranyok", "A fogyasztás GDP-aránya", 0.497, null],
+  ["si", "gdp_aranyok", "A beruházás GDP-aránya", 0.267, null],
+  ["sg", "gdp_aranyok", "A kormányzati fogyasztás GDP-aránya", 0.203, null],
+  ["sx", "gdp_aranyok", "Az export GDP-aránya", 0.829, null],
+  ["sm", "gdp_aranyok", "Az import GDP-aránya", 0.796, null],
+  ["fsh", "gdp_aranyok", "A végső termékek részesedése a teljes importban", 0.2817, null],
+  ["gam_i", "monetaris", "Kamatsimítás", 0.761, null],
+  ["phi_pi", "monetaris", "A kamat reakciója az inflációra", 1.379, null],
+  ["nu_b", "kulso_zaras", "A külső pozíciótól függő felár erőssége forintban", 0.002, 0.0007],
+  ["nu_uni", "kulso_zaras", "A külső pozíciótól függő felár erőssége euróban", 0.001, 0.0007],
+  ["zsov_uip", "euro_felar", "A szuverén felár kamatparitásba kerülő hányada", 0.278, null],
+  ["zsov_eu", "euro_felar", "A szuverén felár euróövezeti kamatba kerülő hányada", 0.278, null],
+  ["rho_zd", "euro_felar", "A felárrész lecsengésének üteme", 0.9, null],
+  ["kap_x", "hozamresz", "A szuverén felár hitelkockázati hányada", 0.38, null],
+  ["gap_hx", "hozamresz", "A forint és az euró hozamának különbsége", 0.0031, 0.002325],
+  ["gap_inf", "hozamresz", "A hozamkülönbség inflációs része", 0.00125, null],
+  ["bbar_g", "fiskalis", "A teljes államadósság kiinduló állománya", 2.7737, 2.984],
+  ["fxsh", "fiskalis", "A devizaadósság aránya", 0.294, null],
+  ["rgbar", "fiskalis", "A kiinduló adósság bruttó átlagkamata", 1.013, 1.0113],
+  ["pibar", "fiskalis", "Bruttó trendinfláció", 1.006192, null],
+  ["gambar", "fiskalis", "Bruttó trendnövekedés", 1.004963, null],
+  ["rho_n", "fiskalis_rf0", "A többéves hozam előretekintése", 0.958462, null],
+  ["rho_m", "fiskalis_rf0", "Az adósságállomány negyedévente le nem járó hányada", 0.93957, null],
+  ["rho_T", "adossagszabaly", "Az adósságszabály simítása", 0.5, null],
+  ["felezes_H", "adossagszabaly", "Az adósságrés felezési ideje", 20, null],
+  ["tax_ratio", "fiskalis", "A bevétel GDP-aránya", 0.344, null],
+  ["tax_elasticity", "fiskalis", "A bevétel rugalmassága a nominális GDP-re", 1, null],
+  ["theta_h", "fiskalis", "A forintadósság külföldi tulajdonú hányada", 0.2227, null],
+  ["thx_fx", "fiskalis", "A devizaadósság külföldi tulajdonú hányada", 0.968, null],
+  ["theta_f", "fiskalis_rf0", "A kamatkiadás változásának külföldre jutó hányada", 0.3447, null],
+  ["sov12", "forgatokonyv", "A szuverén felár eltérése a belépés előtt", -0.003, -0.00225],
+  ["sov16", "forgatokonyv", "A szuverén felár tartós eltérése", -0.005, -0.00375],
+  ["hiteles", "forgatokonyv", "A várt pálya hitelessége a Tanács döntése előtt", 0.45, null],
+  ["t_erm", "forgatokonyv", "Az ERM II-be lépés negyedéve", 3, 9.0],
+  ["t_tan", "forgatokonyv", "A Tanács döntésének negyedéve", 11, 19.0],
+  ["t_bel", "forgatokonyv", "A belépés negyedéve", 13, 21.0],
+];
+// ---- A modell megoldója -------------------------------------------------------------------------
+// A MODELL és a SZARMAZTATOTT szöveg a v184-es .mod fájl egyenletei és képletei. A megoldó ezeket olvassa be,
+// és determinisztikus pályát számol, két információs szakasszal: a Tanács döntése előtt a szereplők a bejelentett
+// pálya „hiteles" hányadát várják, utána a teljeset. Egy negyedév egy időszak, a futás T negyedévig tart.
+const T = 400, TIPUS = ['E', 'D', 'L'];
+const CSATORNA = ['hitel', 'kamat', 'allam', 'ker', 'arf'];
+const KULSO = ['sovF', 'sovF(-1)', 'zdsovZ', 'sovZ', 'sovG', 'eurm', 'ucr', 'dconv'];
+const KULSO_CSATORNA = [0, 0, 1, 1, 2, 2, 3, 4];
+// Az itteni futásban azonosan nulla sokkok és segédállapotok, illetve a semmit nem hajtó riportváltozók
+const NULLA = new Set(('a g e_c_ar e_x_ar e_w_ar e_i_ar e_pr_ar e_mx_ar eps_a eps_x eps_c eps_md eps_mx eps_w eps_i eps_q eps_r ' +
+  'eps_pr eps_g tax_pause eps_revenue eps_ftrans debt_target v_F n_F n_xD rev_disc ftrans').split(' '));
+const RIPORT = new Set('pb intexp bal dbg gvt gainf dtrf fsav bgy bgy_ratio zd'.split(' '));
+
+function elemez(szoveg) {                       // kifejezés -> fa: szám, név vagy [művelet, bal, jobb]
+  const t = szoveg.match(/[A-Za-z_]\w*(?:\([+-]1\))?|\d+\.?\d*(?:e-?\d+)?|[-+*/^()]/g);
+  let i = 0;
+  const ossz = () => { let b = szor(); while (t[i] === '+' || t[i] === '-') b = [t[i++], b, szor()]; return b; };
+  const szor = () => { let b = elo(); while (t[i] === '*' || t[i] === '/') b = [t[i++], b, elo()]; return b; };
+  const elo = () => t[i] === '-' ? (i++, ['-', 0, elo()]) : hatv();
+  const hatv = () => { const b = tag(); return t[i] === '^' ? (i++, ['^', b, elo()]) : b; };
+  const tag = () => {
+    const x = t[i++];
+    if (x === '(') { const b = ossz(); i++; return b; }
+    return /^\d/.test(x) ? +x : x;
+  };
+  const fa = ossz();
+  if (i !== t.length) throw Error('Nem értelmezhető: ' + szoveg);
+  return fa;
+}
+function szamol(fa, p) {                        // paraméterképlet értéke
+  if (typeof fa === 'number') return fa;
+  if (typeof fa === 'string') { if (!(fa in p)) throw Error('Ismeretlen paraméter: ' + fa); return p[fa]; }
+  const a = szamol(fa[1], p), b = szamol(fa[2], p);
+  return fa[0] === '+' ? a + b : fa[0] === '-' ? a - b : fa[0] === '*' ? a * b : fa[0] === '/' ? a / b : a ** b;
+}
+function linearis(fa, p) {                      // egyenlet -> { változó(eltolás): együttható }, '' a konstans
+  if (typeof fa === 'number') return { '': fa };
+  if (typeof fa === 'string') {
+    if (fa in p) return { '': p[fa] };
+    return NULLA.has(fa.replace(/\(.*/, '')) ? {} : { [fa]: 1 };
+  }
+  const a = linearis(fa[1], p), b = linearis(fa[2], p), jel = fa[0];
+  if (jel === '+' || jel === '-') { const s = jel === '+' ? 1 : -1; for (const k in b) a[k] = (a[k] || 0) + s * b[k]; return a; }
+  const allando = o => Object.keys(o).every(k => k === '');
+  let [x, y] = [a, b];
+  if (jel === '*' && allando(a)) [x, y] = [b, a];
+  if (!allando(y)) throw Error('Nemlineáris tag');
+  const c = jel === '*' ? (y[''] || 0) : 1 / y[''], ki = {};
+  if (c !== 0) for (const k in x) ki[k] = x[k] * c;
+  return ki;
+}
+
+const KEPLETEK = SZARMAZTATOTT.split(';').map(s => s.trim()).filter(Boolean).map(s => {
+  const i = s.indexOf('='); return [s.slice(0, i).trim(), elemez(s.slice(i + 1))];
+});
+// A felár négy helyen hat; külön jelölve a hatás csatornánként pontosan szétbontható (a modell lineáris).
+// A szochocsökkentés (sz_debt) és a belépési árfolyam (dconv) a jv_dsge_helyi.mod SZOCHO és CONV kapcsolójának alakja.
+const EGYENLETEK = (() => {
+  let s = MODELL.replace(/(\(tsov_\w \+ tdpr\))\*sov/g, '$1*sovF').replace('zsov_eu*zd(-1)*sov', 'zsov_eu*zdsovZ')
+    .replace(/zsov_uip\*sov/g, 'zsov_uip*sovZ').replace('kap_x*sov', 'kap_x*sovG')
+    .replace('ufx*dep = 0', 'ufx*(dep - dconv) = 0')
+    .replace('tax_cash*(tax_debt + tax_auto)', 'tax_cash*((1-sz_debt)*tax_debt + tax_auto)')
+    .replace(/(aa_\w)\*w \+/g, '$1*wf +').replace(/\(w - wz_/g, '(wf - wz_');
+  s += '\nwf = w + sz_debt*tax_debt/wlc;';
+  if (/\bsov\b/.test(s)) throw Error('Jelöletlen felártag');
+  return s.split(';').map(x => x.trim()).filter(Boolean)
+    .filter(x => { const b = x.split('=')[0].trim(); return !NULLA.has(b) && !RIPORT.has(b); })
+    .map(x => { const [b, j] = x.split('='); return ['-', elemez(b), elemez(j)]; });
+})();
+
+function parameterek(nyers, importjav) {        // nyers értékek -> minden modellparaméter
+  const p = { sz_debt: 0, ...nyers };
+  for (const [nev, fa] of KEPLETEK) p[nev] = szamol(fa, p);
+  if (importjav) {                              // a köztes import típussúlyai (1 - zeta_j) tényezővel
+    const s = j => p['om_' + j] * (1 - p['zeta_' + j]) * (1 - p['aa_' + j]), o = s('E') + s('D') + s('L');
+    for (const j of TIPUS) p['shm_' + j] = s(j) / o;
+  }
+  p.wlc = (p.sc + p.si + p.sg + p.sx) * TIPUS.reduce((o, j) => o + p['om_' + j] * (1 - p['zeta_' + j]) * p['aa_' + j], 0) / (p.om_E + p.om_D + p.om_L);
+  return p;
+}
+
+// Lineáris egyenletrendszer: M (n x n) és R (n x m) soronként, helyben; R-be kerül a megoldás
+function megold(M, R, n, m) {
+  for (let k = 0; k < n; k++) {
+    let b = k;
+    for (let i = k + 1; i < n; i++) if (Math.abs(M[i * n + k]) > Math.abs(M[b * n + k])) b = i;
+    if (Math.abs(M[b * n + k]) < 1e-13) throw Error('A modellnek ezekkel az értékekkel nincs egyértelmű megoldása.');
+    if (b !== k) {
+      for (let j = k; j < n; j++) { const x = M[k * n + j]; M[k * n + j] = M[b * n + j]; M[b * n + j] = x; }
+      for (let j = 0; j < m; j++) { const x = R[k * m + j]; R[k * m + j] = R[b * m + j]; R[b * m + j] = x; }
+    }
+    for (let i = k + 1; i < n; i++) {
+      const f = M[i * n + k] / M[k * n + k];
+      if (f === 0) continue;
+      for (let j = k + 1; j < n; j++) M[i * n + j] -= f * M[k * n + j];
+      for (let j = 0; j < m; j++) R[i * m + j] -= f * R[k * m + j];
+    }
+  }
+  for (let i = n - 1; i >= 0; i--) {
+    for (let k = i + 1; k < n; k++) {
+      const f = M[i * n + k];
+      if (f !== 0) for (let j = 0; j < m; j++) R[i * m + j] -= f * R[k * m + j];
+    }
+    for (let j = 0; j < m; j++) R[i * m + j] /= M[i * n + i];
+  }
+}
+
+// Egy rezsim (forint / rögzített árfolyam / euró) mátrixai: A y(+1) + B y + C y(-1) = D u, az egyidejű változók kiejtésével
+function rezsim(p, uni, ufx) {
+  const q = { ...p, uni, ufx }, sorok = EGYENLETEK.map(e => linearis(e, q));
+  const nevek = [], hol = {}, elore = new Set(), hatra = new Set();
+  for (const s of sorok) for (const k in s) {
+    const nev = k.replace(/\(.*/, '');
+    if (!k || KULSO.includes(k)) continue;
+    if (!(nev in hol)) { hol[nev] = nevek.length; nevek.push(nev); }
+    if (k.endsWith('(+1)')) elore.add(nev);
+    if (k.endsWith('(-1)')) hatra.add(nev);
+  }
+  if (nevek.length !== sorok.length) throw Error(`${sorok.length} egyenlet, ${nevek.length} változó`);
+  return { sorok, nevek, elore, hatra };
+}
+function tomorit(r, din, stat) {
+  const n = din.length, ns = stat.length, W = ns + 3 * n + KULSO.length, hely = {};
+  stat.forEach((v, i) => { hely[v] = i; });
+  din.forEach((v, i) => { hely[v + '(+1)'] = ns + i; hely[v] = ns + n + i; hely[v + '(-1)'] = ns + 2 * n + i; });
+  KULSO.forEach((v, i) => { hely[v] = ns + 3 * n + i; });
+  const M = r.sorok.map(s => {
+    const x = new Float64Array(W);
+    for (const k in s) if (k) x[hely[k]] += KULSO.includes(k) ? -s[k] : s[k];
+    return x;
+  });
+  for (let k = 0; k < ns; k++) {
+    let b = k;
+    for (let i = k + 1; i < M.length; i++) if (Math.abs(M[i][k]) > Math.abs(M[b][k])) b = i;
+    [M[k], M[b]] = [M[b], M[k]];
+    const f = M[k][k];
+    if (Math.abs(f) < 1e-13) throw Error('A modellnek ezekkel az értékekkel nincs egyértelmű megoldása.');
+    for (let j = k; j < W; j++) M[k][j] /= f;
+    for (let i = 0; i < M.length; i++) if (i !== k && M[i][k] !== 0) {
+      const g = M[i][k]; for (let j = k; j < W; j++) M[i][j] -= g * M[k][j];
+    }
+  }
+  const vag = (sor, a, h) => { const x = new Float64Array(sor.length * h); sor.forEach((s, i) => x.set(s.subarray(a, a + h), i * h)); return x; };
+  const D = M.slice(ns), S = M.slice(0, ns), e = KULSO.length;
+  return { A: vag(D, ns, n), B: vag(D, ns + n, n), C: vag(D, ns + 2 * n, n), D: vag(D, ns + 3 * n, e), S, ns, n };
+}
+function szorzas(X, Y, n, m, ki) {              // X (n x n) * Y (n x m)
+  ki.fill(0);
+  for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) {
+    const f = X[i * n + k];
+    if (f !== 0) for (let j = 0; j < m; j++) ki[i * m + j] += f * Y[k * m + j];
+  }
+  return ki;
+}
+
+// Egyértelműség és stabilitás (Blanchard–Kahn): a stabil megoldás mátrixának és az előretekintő mátrixnak a spektrálsugara
+function sugar(X, n) {                          // spektrálsugár ismételt négyzetre emeléssel
+  let A = Float64Array.from(X), B = new Float64Array(n * n), log = 0;
+  for (let k = 0; k < 14; k++) {
+    let m = 0; for (const x of A) m = Math.max(m, Math.abs(x));
+    if (m === 0) return 0;
+    log += Math.log(m) / 2 ** k;
+    for (let i = 0; i < A.length; i++) A[i] /= m;
+    szorzas(A, A, n, n, B); [A, B] = [B, A];
+  }
+  return Math.exp(log);
+}
+function egyertelmu(m) {                        // ciklikus redukció
+  const n = m.n, N = n * n;
+  let A = m.A.slice(), B = m.B.slice(), C = m.C.slice(), V = m.B.slice();
+  const t1 = new Float64Array(N), R = new Float64Array(N * 2);
+  for (let k = 0; k < 40; k++) {
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { R[i * 2 * n + j] = A[i * n + j]; R[i * 2 * n + n + j] = C[i * n + j]; }
+    megold(B.slice(), R, n, 2 * n);
+    const XA = new Float64Array(N), XC = new Float64Array(N);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { XA[i * n + j] = R[i * 2 * n + j]; XC[i * n + j] = R[i * 2 * n + n + j]; }
+    let d = 0;
+    szorzas(A, XC, n, n, t1); for (let i = 0; i < N; i++) { V[i] -= t1[i]; B[i] -= t1[i]; d = Math.max(d, Math.abs(t1[i])); }
+    szorzas(C, XA, n, n, t1); for (let i = 0; i < N; i++) B[i] -= t1[i];
+    const A2 = szorzas(A, XA, n, n, new Float64Array(N)), C2 = szorzas(C, XC, n, n, new Float64Array(N));
+    for (let i = 0; i < N; i++) { A[i] = -A2[i]; C[i] = -C2[i]; }
+    if (!isFinite(d)) return false;
+    if (d < 1e-13) break;
+  }
+  const G = m.C.map(x => -x); megold(V.slice(), G, n, n);
+  const M = szorzas(m.A, G, n, n, new Float64Array(N)); for (let i = 0; i < N; i++) M[i] += m.B[i];
+  // maradék: tényleg megoldás-e
+  const E = szorzas(M, G, n, n, new Float64Array(N)); let h = 0; for (let i = 0; i < N; i++) h = Math.max(h, Math.abs(E[i] + m.C[i]));
+  const F = m.A.slice(); megold(M, F, n, n);
+  return h < 1e-7 && sugar(G, n) <= 1 + 1e-6 && sugar(F, n) < 1 + 1e-6;
+}
+
+const KIMENET = ['y_E', 'y_D', 'y_L', 'y', 'c', 'ii', 'xx', 'bg', 'r', 'rer'];
+// e: nyers paraméterek (a PARAM kódjai) + sz_debt, conv (log), t_fix; kimenet: százalékos pályák csatornánként és összesen
+function futtat(e, { importjav = false, bk = true } = {}) {
+  const p = parameterek(e, importjav), tb = e.t_bel, tt = e.t_tan, tf = e.t_fix ?? tt;
+  const R = [rezsim(p, 0, 0), rezsim(p, 0, 1), rezsim(p, 1, 1)];
+  const din = [], stat = [];
+  for (const v of R[0].nevek) (R.some(r => r.elore.has(v) || r.hatra.has(v)) ? din : stat).push(v);
+  const M = R.map(r => tomorit(r, din, stat)), n = din.length, K = CSATORNA.length, U = KULSO.length;
+  const rz = t => M[t >= tb ? 2 : t >= tf ? 1 : 0];
+  // külső pályák
+  const s12 = e.sov12, s16 = e.sov16;
+  const sov = t => t <= 0 ? 0 : t <= tb - 1 ? s12 * t / (tb - 1) : t >= tb + 3 ? s16 : s12 + (t - tb + 1) / 4 * (s16 - s12);
+  const zd = t => t < tb ? 1 : p.rho_zd ** (t - tb + 1), be = t => t >= tb ? 1 : 0;
+  const u = t => [sov(t), sov(t - 1), zd(t - 1) * sov(t), sov(t), sov(t), be(t), be(t), t === tf ? e.conv || 0 : 0];
+  // a döntés negyedévében a felár előző értéke még a korábban megvalósult (hiteles-szeres) érték
+  const ut = t => { const x = u(t); if (t === tt) x[1] *= e.hiteles; return x; };
+  const uv = [s16, s16, 0, s16, s16, 1, 1, 0];
+  const jobb = (m, x) => { const r = new Float64Array(n * K); for (let i = 0; i < n; i++) for (let j = 0; j < U; j++) r[i * K + KULSO_CSATORNA[j]] += m.D[i * U + j] * x[j]; return r; };
+  // végállapot
+  const e3 = M[2], Q = e3.A.map((x, i) => x + e3.B[i] + e3.C[i]), veg = jobb(e3, uv);
+  megold(Q, veg, n, K);
+  // visszafelé: y(t) = G(t) y(t-1) + H(t)
+  const G = Array(T + 2), H = Array(T + 2), tmp = new Float64Array(n * n), th = new Float64Array(n * K), W = n + K;
+  let Ht = null;
+  G[T + 1] = new Float64Array(n * n); H[T + 1] = veg;
+  for (let t = T; t >= 1; t--) {
+    const m = rz(t), d = jobb(m, u(t));
+    szorzas(m.A, G[t + 1], n, n, tmp); szorzas(m.A, H[t + 1], n, K, th);
+    const X = new Float64Array(n * W);
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) { tmp[i * n + j] += m.B[i * n + j]; X[i * W + j] = -m.C[i * n + j]; }
+      for (let j = 0; j < K; j++) X[i * W + n + j] = d[i * K + j] - th[i * K + j];
+    }
+    const M2 = t === tt ? tmp.slice() : null;
+    megold(tmp, X, n, W);
+    if (M2) {
+      const x = ut(t); Ht = jobb(m, x); for (let i = 0; i < n * K; i++) Ht[i] -= th[i];
+      megold(M2, Ht, n, K);
+    }
+    G[t] = new Float64Array(n * n); H[t] = new Float64Array(n * K);
+    for (let i = 0; i < n; i++) { G[t].set(X.subarray(i * W, i * W + n), i * n); H[t].set(X.subarray(i * W + n, (i + 1) * W), i * K); }
+  }
+  // előre, csatornánként; az árfolyam csak a rögzítéskor derül ki
+  const Y = [new Float64Array(n * K)];
+  for (let t = 1; t <= T; t++) {
+    const y = szorzas(G[t], Y[t - 1], n, K, new Float64Array(n * K));
+    for (let k = 0; k < K; k++) {
+      const h = k === 4 ? (t < tf ? 0 : 1) : t < tt ? e.hiteles : 1;
+      if (h) for (let i = 0; i < n; i++) y[i * K + k] += h * (t === tt ? Ht : H[t])[i * K + k];
+    }
+    Y.push(y);
+  }
+  Y.push(veg);
+  // kimenetek, a kiejtett változók visszaszámolásával; a t+1. tag a t-ben várt érték
+  const ki = {};
+  for (const v of KIMENET) {
+    const i = din.indexOf(v), s = stat.indexOf(v), o = ki[v] = Array.from({ length: K }, () => new Float64Array(T + 2));
+    for (let t = 1; t <= T + 1; t++) for (let k = 0; k < K; k++) {
+      if (i >= 0) { o[k][t] = 100 * Y[t][i * K + k]; continue; }
+      const m = t > T ? M[2] : rz(t), S = m.S[s], x = t > T ? uv : ut(t), h = t > T ? 1 : k === 4 ? (t < tf ? 0 : 1) : t < tt ? e.hiteles : 1;
+      let z = 0;
+      for (let j = 0; j < U; j++) if (KULSO_CSATORNA[j] === k) z += S[m.ns + 3 * n + j] * x[j] * h;
+      for (let j = 0; j < n; j++) {
+        const a = S[m.ns + j], b = S[m.ns + n + j], c = S[m.ns + 2 * n + j];
+        if (a !== 0) {
+          let w = 0;                            // várt y(t+1) a t. időszaki információval
+          if (t > T || t === T) w = veg[j * K + k];
+          else { for (let l = 0; l < n; l++) w += G[t + 1][j * n + l] * Y[t][l * K + k]; w += h * H[t + 1][j * K + k]; }
+          z -= a * w;
+        }
+        if (b !== 0) z -= b * Y[t][j * K + k];
+        if (c !== 0) z -= c * Y[t > T ? t : t - 1][j * K + k];
+      }
+      o[k][t] = 100 * z;
+    }
+  }
+  const palya = {};
+  for (const v of KIMENET) palya[v] = Float64Array.from({ length: T + 2 }, (_, t) => ki[v].reduce((s, o) => s + o[t], 0));
+  return { palya, csatorna: ki, p, tb, tt, tf, bk: bk ? M.map(egyertelmu) : null };
+}
+const atlag = (x, a, b) => { let s = 0; for (let t = a; t <= b; t++) s += x[t]; return s / (b - a + 1); };
+const ablak = (x, tb, w) => w === 'veg' ? x[T + 1] : w === 'kozep' ? atlag(x, tb + 60, tb + 79) : atlag(x, tb + 8, tb + 19);
+</script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const sz = (x, d = 2) => { const s = Math.abs(x).toFixed(d); return (x < 0 && +s !== 0 ? '−' : '') + s.replace('.', ','); };
+const KAL = { v184: {}, uj: {} };
+for (const [k, , , a, b] of PARAM) { KAL.v184[k] = a; KAL.uj[k] = b ?? a; }
+for (const k in KAL) Object.assign(KAL[k], { sz_debt: 0, conv: 0, fixerm: 0 });
+const KIK = [['y_E', 'Exportáló KKV', 'az exportáló KKV'], ['y_D', 'Belpiaci KKV', 'a belpiaci KKV'], ['y_L', 'Nagyvállalat', 'a nagyvállalat'], ['y', 'GDP'], ['c', 'Fogyasztás']];
+const ABLAK = [['rovid', '3–5. év', 'A belépés utáni 3–5. évben'], ['kozep', '16–20. év', 'A belépés utáni 16–20. évben'], ['veg', 'Végállapot', 'Nagyon hosszú távon']];
+const NEV = { E: 'Exportáló KKV', D: 'Belpiaci KKV', L: 'Nagyvállalat' };
+let kal = 'v184', e = { ...KAL.v184 }, abl = 'kozep', ful = 0, elozo = [], ref = null, refe = null, eredmeny = null;
+
+// ---- Csúszkák: mindegyik a nyers paraméterek egy nézete ----
+const hozam = (o, bp) => { o.sov16 = -bp / 4e4; o.sov12 = 0.6 * o.sov16; gap(o); };
+const gap = o => { o.gap_hx = (1 - o.kap_x) * -o.sov16; o.gap_inf = Math.min(KAL[kal].gap_inf, o.gap_hx); };
+const egy = (id, nev, mit, min, max, lep, ki, ker, szor = 1, elt = 0) => ({ id, nev, mit, min, max, lep, ki, get: o => (o[ker] - elt) * szor, set: (o, x) => { o[ker] = x / szor + elt; } });
+const szazalek = x => sz(x, 0) + '%';
+const honap = k => ({ get: o => 3 / (1 - o[k]), set: (o, x) => { o[k] = 1 - 3 / x; } });
+const FEL = [
+  { id: 'hozam', nev: 'Csökkenő állampapírhozam', min: 0, max: 250, lep: 5, ki: x => sz(x / 100) + ' szp.', get: o => -o.sov16 * 4e4, set: hozam,
+    mit: 'Ennyivel esne tartósan a magyar hozam az euró miatt. Feltevés; a mai különbség a négy legutóbbi belépőhöz képest átlagosan 1,5 százalékpont.' },
+  { id: 'atad', nev: 'Ennyi jut el belőle a céges hitelekhez', min: 0, max: 100, lep: 1, ki: szazalek, get: o => (o.tsov_E + o.tdpr) * 100, set: (o, x) => { o.tdpr = x / 100 - o.tsov_E; },
+    mit: o => `Így a hiteles cégek kamatfelára ${sz(-o.sov16 * 400 * (o.tsov_E + o.tdpr))} százalékponttal lesz kisebb. Magyar banki hitelre nincs becslés.` },
+  egy('tau', 'Bővülő kereskedelem', 'Az euró kereskedelemnövelő hatása a szakirodalom szerint, amit a modell olcsóbb külkereskedelemre fordít. A becslések többsége 2 és 6% közötti, de nulla körüli is van.', 0, 6, .1, x => sz(x, 1) + '%', 'tau_euro', 100),
+  { id: 'arf', nev: 'Belépési árfolyam a piacihoz képest', min: -10, max: 10, lep: .5, ki: x => Math.abs(x) < .01 ? 'azonos' : sz(Math.abs(x), 1) + '% ' + (x > 0 ? 'gyengébb' : 'erősebb'), get: o => o.conv * 100, set: (o, x) => { o.conv = x / 100; },
+    mit: 'Gyengébb forinttal a magyar áru olcsóbb külföldön, az import viszont drágább.' },
+  egy('szocho', 'Kamatmegtakarítás szochocsökkentésre', 'Az állam olcsóbban adósodik el. Ekkora részt ad vissza a munkaadói teher csökkentésével, a többit egyösszegű adócsökkentésként.', 0, 100, 5, szazalek, 'sz_debt', 100),
+  { id: 'belep', nev: 'Belépés a bejelentés után', min: 2, max: 8, lep: .5, ki: x => sz(x, 1) + ' év', get: o => (o.t_bel - 1) / 4, set: (o, x) => { o.t_bel = Math.round(4 * x + 1); o.t_tan = o.t_bel - 2; o.t_erm = Math.min(KAL[kal].t_erm, o.t_tan - 2); },
+    mit: 'A végleges döntés fél évvel a belépés előtt születik meg.' },
+  egy('hisz', 'A terv hitelessége a döntés előtt', 'Mennyire számolnak a cégek és a piac előre az euróval. Feltevés, nincs hozzá mérés.', 10, 100, 5, szazalek, 'hiteles', 100)
+];
+const CEG = ['E', 'D', 'L'].flatMap(j => [
+  { ...egy('ado' + j, 'Kamatozó adósság a saját tőkéhez', '', 0, 80, 1, szazalek, 'lev_' + j, 100, 1), tip: j },
+  egy('hit' + j, 'Hiteles cégek aránya (tőkével súlyozva)', '', 5, 100, 1, szazalek, 'sb_' + j, 100)]);
+const GAZD = [
+  { id: 'arak', nev: 'Az árak átlagosan eddig állnak', min: 6, max: 42, lep: 1, ki: x => sz(x, 0) + ' hónap', ...honap('xi_p'), mit: 'A modell becsült értéke 38 hónap, a magyar ármérésekben 11 hónap.' },
+  { id: 'berek', nev: 'A bérek átlagosan eddig állnak', min: 6, max: 24, lep: .5, ki: x => sz(x, 1) + ' hónap', ...honap('xi_w'), mit: 'A mért magyar érték 14 hónap körüli.' },
+  egy('valt', 'Hazai és importált áru helyettesíthetősége', 'Minél nagyobb, annál könnyebben váltanak a vevők hazai és külföldi termék között.', .5, 4, .1, x => sz(x, 1), 'eta_m'),
+  egy('vers', 'Verseny a három cégtípus között', 'Minél nagyobb, annál többet visz el az a típus, amelyik olcsóbb lesz.', 2, 12, .1, x => sz(x, 1), 'eps_ces'),
+  egy('expr', 'A KKV-export árérzékenysége', 'Hányszor erősebben reagál az árra a KKV-k exportja, mint a nagyvállalatoké.', 1, 3, .1, x => sz(x, 1) + '-szeres', 'mux_arany'),
+  { id: 'hohat', nev: 'Hónapról hónapra élő háztartások', min: 10, max: 50, lep: 1, ki: szazalek, get: o => o.om_no * 100, set: (o, x) => { o.om_no = o.tax_cash = o.rev_cash = x / 100; }, mit: 'Ők a jövedelmük változását azonnal elköltik.' },
+  egy('toke', 'A tőke súlya a termelésben', 'Minél nagyobb, annál többet számít az olcsóbb beruházás.', 20, 32, .1, x => sz(x, 1) + '%', 'zeta_atlag', 100),
+  { id: 'kap', nev: 'A hozamkülönbség hitelkockázati része', min: 20, max: 60, lep: 1, ki: szazalek, get: o => o.kap_x * 100, set: (o, x) => { o.kap_x = x / 100; gap(o); }, mit: 'A maradék a forint és az euró különbsége. Feltevés.' }
+];
+const FULEK = [['Feltételek', FEL], ['Cégek', CEG], ['Gazdaság', GAZD], ['Minden paraméter', null]];
+const FORG = [['', 'Alaphelyzet', {}], ['nohozam', 'Nem csökkennek a hozamok', { hozam: 0 }], ['fel', 'Fele akkora hozamcsökkenés', o => ({ hozam: FEL[0].get(o) / 2 })],
+  ['noker', 'Nincs kereskedelmi hatás', { tau: 0 }], ['nagyker', 'Erős kereskedelmi hatás (6%)', { tau: 6 }],
+  ['gyenge', '5%-kal gyengébb belépési árfolyam, már az ERM II-től', { arf: 5, erm: 1 }], ['eros', '5%-kal erősebb belépési árfolyam, már az ERM II-től', { arf: -5, erm: 1 }],
+  ['szocho', 'A megtakarítás szochocsökkentésre megy', { szocho: 100 }], ['hisz', 'Mindenki elhiszi a tervet', { hisz: 100 }]];
+$('forg').innerHTML = '<option value="-" hidden>Egyéni beállítás</option>' + FORG.map(f => `<option value="${f[0]}">${f[1]}</option>`).join('');
+const CSOPORT = { haztartas: 'Háztartások', alap: 'Alapértékek', akcelerator: 'Pénzügyi gyorsító', tokeattetel: 'Tőkeáttétel', hiteles_tokearany: 'Hiteles cégek', felar_athatas: 'A felár átgyűrűzése', nettovagyon: 'Nettó vagyon', hozzaferes: 'Hitelhez jutás', beruhazas: 'Beruházás', sulyok: 'Cégtípusok súlya', tokehanyad: 'Tőkehányad', importintenzitas: 'Importintenzitás', termeles: 'Termelés', foglalkoztatas: 'Foglalkoztatás', arak: 'Árak', berek: 'Bérek', kereslet: 'Kereslet', importhanyad: 'Importhányad', export: 'Export', kereskedelem: 'Kereskedelmi hatás', gdp_aranyok: 'GDP-arányok', monetaris: 'Kamatpolitika', kulso_zaras: 'Külső pozíció', euro_felar: 'Euró és felár', hozamresz: 'Hozamkülönbség', fiskalis: 'Költségvetés', fiskalis_rf0: 'Államadósság átárazódása', adossagszabaly: 'Adósságszabály', forgatokonyv: 'Forgatókönyv' };
+
+// ---- Vezérlőpanel ----
+const minden = [...FEL, ...CEG, ...GAZD];
+const mas = (a, b) => Math.abs(a - b) > 1e-9 * Math.max(1, Math.abs(b));
+$('fulek').innerHTML = FULEK.map((f, i) => `<button role="tab" id="ful${i}">${f[0]}</button>`).join('');
+function rajzPanel() {
+  FULEK.forEach((f, i) => $('ful' + i).setAttribute('aria-selected', i === ful));
+  const l = FULEK[ful][1];
+  if (l) {
+    $('vezerlo').innerHTML = (ful === 1 ? '<p class="megj" style="margin-top:12px">Az olcsóbb hitel csak azoknál a cégeknél hat, amelyeknek van hitelük.</p>' : '') +
+      l.map(c => `${c.tip ? `<h3 class="tip">${NEV[c.tip]}</h3>` : ''}<div class="csuszka" id="d-${c.id}"><div class="f"><label class="cim" for="${c.id}">${c.nev}</label><output for="${c.id}"></output></div><input type="range" id="${c.id}" min="${c.min}" max="${c.max}" step="${c.lep}"><div class="a"><small></small><button class="vissza" data-v="${c.id}"></button></div></div>`).join('') +
+      (ful ? '' : '<div class="csuszka"><label class="cim" for="erm">Mikor rögzítik az árfolyamot?</label><select id="erm"><option value="0">A végleges döntéskor</option><option value="1">Már az ERM II-be lépéskor</option></select></div>');
+  } else {
+    let cs = '';
+    $('vezerlo').innerHTML = '<p class="megj" style="margin:12px 0 8px">A modell összes állítható paramétere, eredeti jelöléssel. Szélsőséges érték értelmetlen eredményt adhat.</p><input type="search" id="keres" placeholder="Keresés, például: export" aria-label="Paraméter keresése"><div class="param">' +
+      PARAM.map(([k, c, n]) => `${c !== cs ? (cs = c, `<h3>${CSOPORT[c] || c}</h3>`) : ''}<label data-k="${k}"><span>${n} <code>${k}</code></span><input type="number" step="any" id="p-${k}"></label>`).join('') + '</div>';
+  }
+  frissPanel();
+}
+function frissPanel(kiveve) {
+  for (const c of FULEK[ful][1] || []) {
+    const x = c.get(e), a = c.get(KAL[kal]), d = $('d-' + c.id);
+    if (c.id !== kiveve) $(c.id).value = x;
+    d.querySelector('output').textContent = c.ki(x); $(c.id).setAttribute('aria-valuetext', c.ki(x));
+    d.querySelector('small').textContent = typeof c.mit === 'function' ? c.mit(e) : c.mit;
+    d.querySelector('.vissza').textContent = 'Vissza: ' + c.ki(a);
+    d.classList.toggle('mas', Math.abs(x - a) > 1e-6);
+  }
+  if (ful === 0) $('erm').value = e.fixerm;
+  if (ful === 3) for (const [k] of PARAM) {
+    if (k !== kiveve) $('p-' + k).value = +e[k].toPrecision(7);
+    $('p-' + k).parentNode.classList.toggle('mas', mas(e[k], KAL[kal][k]));
+  }
+  $('kal').value = kal; $('visszavon').disabled = !elozo.length;
+  const f = FORG.find(f => { const o = forgat(f); return Object.keys(o).every(k => !mas(o[k], e[k])); });
+  $('forg').value = f ? f[0] : '-';
+}
+function forgat(f) {
+  const o = { ...KAL[kal] }, v = typeof f[2] === 'function' ? f[2](o) : f[2];
+  for (const k in v) if (k === 'erm') o.fixerm = v[k]; else minden.find(c => c.id === k).set(o, v[k]);
+  return o;
+}
+function lepes() { elozo.push(JSON.stringify([kal, e])); if (elozo.length > 60) elozo.shift(); }
+
+// ---- Futtatás: külön szálon, mindig a legutolsó beállítással ----
+let szal = null, dolgozik = false, varo = null;
+try {
+  szal = new Worker(URL.createObjectURL(new Blob([$('motor').textContent + `;onmessage=m=>{const{e,o}=m.data;try{const r=futtat(e,o);postMessage({r:{palya:r.palya,csatorna:r.csatorna,tb:r.tb,bk:r.bk,p:r.p}})}catch(x){postMessage({hiba:x.message})}}`], { type: 'text/javascript' })));
+  szal.onmessage = m => kesz(m.data);
+  szal.onerror = () => { szal = null; dolgozik = false; indit(varo || e); };
+} catch { szal = null; }
+const ellen = o => {
+  const h = [];
+  for (const k in o) if (!isFinite(o[k])) h.push(`Hiányzó vagy hibás érték: ${k}.`);
+  if (!(o.t_erm > 1 && o.t_erm < o.t_tan && o.t_tan < o.t_bel && o.t_bel < 200) || [o.t_erm, o.t_tan, o.t_bel].some(x => x % 1)) h.push('Az időpontok sorrendje: ERM II, döntés, belépés, egész negyedévekben.');
+  return h;
+};
+let kuldott = null;
+function indit(o) {
+  const h = ellen(o); if (h.length) { hiba(h); return; }
+  if (dolgozik) { varo = { ...o }; return; }
+  dolgozik = true; kuldott = { ...o }; varo = null;
+  const u = { e: { ...o, t_fix: o.fixerm ? o.t_erm : o.t_tan }, o: { importjav: kal === 'uj' } };
+  if (szal) szal.postMessage(u);
+  else setTimeout(() => { try { kesz({ r: futtat(u.e, u.o) }); } catch (x) { kesz({ hiba: x.message }); } }, 10);
+}
+function hiba(h) { $('figy').textContent = h.join(' '); $('fo').classList.add('elavult'); $('mondat').textContent = 'Ezzel a beállítással nincs érvényes eredmény.'; for (const i of ['kis', 'csat', 'tabla']) $(i).classList.add('elavult'); }
+function kesz(m) {
+  dolgozik = false;
+  if (m.hiba) hiba([m.hiba]);
+  else {
+    const h = [], r = m.r, k = ['forint', 'rögzített árfolyam', 'euró'];
+    r.bk.forEach((jo, i) => { if (!jo) h.push(`A modell megoldása nem egyértelmű vagy nem stabil (${k[i]}).`); });
+    if (!KIK.every(([v]) => r.palya[v].every(isFinite))) h.push('A számítás nem adott véges eredményt.');
+    if (h.length) hiba(h);
+    else {
+      const f = [], p = r.p;
+      for (const j of 'EDL') if (p['nwb_' + j] <= 0 || p['nwb_' + j] >= 1) f.push(`${NEV[j]}: ennyi adósság ennyi hiteles céggel nem fér össze, a hiteles cégek saját tőkéje negatív lenne.`);
+      const s1 = p.om_E + p.om_D + p.om_L, s2 = p.shl_E + p.shl_D + p.shl_L, s3 = p.sc + p.si + p.sg + p.sx - p.sm;
+      if (Math.abs(s1 - 1) > 1e-3 || Math.abs(s2 - 1) > 1e-3) f.push('A cégtípusok súlyainak összege nem 1.');
+      if (Math.abs(s3 - 1) > 2e-3) f.push('A GDP-arányok összege nem 1.');
+      $('figy').textContent = f.length ? 'Ellentmondásos beállítás. ' + f.join(' ') : '';
+      for (const i of ['fo', 'kis', 'csat', 'tabla']) $(i).classList.remove('elavult');
+      eredmeny = r; if (!ref) { ref = r; refe = 'a kiinduló kalibráció'; }
+      rajz();
+    }
+  }
+  if (varo) indit(varo);
+}
+function ujref() { ref = null; }
+function valtozott(kiveve) { frissPanel(kiveve); indit(e); ment(); }
+
+// ---- Eredmények ----
+const ert = (r, v, w = abl) => ablak(r.palya[v], r.tb, w), cs = (r, v, k, w = abl) => ablak(r.csatorna[v][k], r.tb, w);
+const savhtml = (x, a, b, rx) => {
+  const h = v => (v - a) / (b - a) * 100, n = h(0);
+  return `<div class="palya"><u style="left:${n}%"></u><i class="${x < 0 ? 'n' : 'p'}" style="left:${Math.min(n, h(x))}%;width:${Math.abs(h(x) - n)}%"></i>${rx == null ? '' : `<b style="left:${h(rx)}%"></b>`}</div>`;
+};
+const hatar = (l, m) => [Math.min(0, ...l) * 1.02, Math.max(m, ...l) * 1.02];
+$('ablakok').innerHTML = ABLAK.map(a => `<button class="gomb" id="a-${a[0]}">${a[1]}</button>`).join('');
+const CSAT = [['Olcsóbb céges hitel', 'A hiteles cégek kisebb felárat fizetnek, ezért többet ruháznak be. A növekvő kereslet és a bérek a többi céget is elérik.'],
+  ['Alacsonyabb hazai kamat', 'A felár egy része a forint-, majd az eurókamatból is eltűnik. Átmeneti hatás, a belépés után pár év alatt lecseng.'],
+  ['Kisebb állami kamatkiadás', 'Az állam olcsóbban finanszírozza az adósságát, a megtakarítást adócsökkentéssel adja vissza. A lakosság többet költ, de közben drágul a munka.'],
+  ['Olcsóbb külkereskedelem', 'Kisebb költséggel jár az euróövezeti export és import.'],
+  ['Belépési árfolyam', 'Csak akkor hat, ha a rögzített árfolyam eltér a piacitól.']];
+function rajz() {
+  const r = eredmeny, A = ABLAK.find(a => a[0] === abl);
+  for (const a of ABLAK) $('a-' + a[0]).setAttribute('aria-pressed', a[0] === abl);
+  const c = KIK.slice(0, 3).map(k => [ert(r, k[0]), k[2]]).sort((x, y) => y[0] - x[0]);
+  const [x, n] = c[0], Nagy = s => s[0].toUpperCase() + s.slice(1);
+  $('mondat').textContent = x < .005 ? `${A[2]} egyik cégtípus sem nyer.` :
+    x - c[1][0] < .03 ? `${A[2]} ${n} és ${c[1][1]} nyer a legtöbbet, közel egyformán: ${sz(x)} és ${sz(c[1][0])}%.` :
+    `${A[2]} ${n} nyer a legtöbbet: kibocsátása ${sz(x)}%‑kal magasabb, mint euró nélkül.`;
+  const lista = KIK.flatMap(k => [ert(r, k[0]), ert(ref, k[0])]), [a, b] = hatar(lista, 1);
+  $('fo').innerHTML = KIK.map(k => { const v = ert(r, k[0]), w = ert(ref, k[0]), d = v - w; return `<div class="savsor"><span>${k[1]}</span>${savhtml(v, a, b, w)}<strong>${sz(v)}%<small>${Math.abs(d) < .005 ? '' : (d > 0 ? '+' : '') + sz(d)}</small></strong></div>`; }).join('');
+  $('refnev').textContent = 'összehasonlítás: ' + refe;
+  // csatornák
+  const oszt = KIK.slice(0, 4), mind = oszt.flatMap(k => CSAT.map((_, i) => cs(r, k[0], i))), [p, q] = hatar(mind, .3);
+  $('csatablak').textContent = abl === 'veg' ? '(végállapot, %).' : `(${A[1]}, %).`;
+  $('csat').innerHTML = CSAT.map((t, i) => `<article><div><h3>${t[0]}</h3><p>${t[1]}</p></div><div class="savok">${oszt.map(k => { const v = cs(r, k[0], i); return `<div class="savsor"><span>${k[1]}</span>${savhtml(v, p, q)}<strong>${sz(v)}</strong></div>`; }).join('')}</div></article>`).join('');
+  $('tabla').innerHTML = `<thead><tr><th>Eltérés, %</th>${ABLAK.map(a => `<th>${a[1]}</th>`).join('')}</tr></thead><tbody>${KIK.map(k => `<tr><td>${k[1]}</td>${ABLAK.map(a => `<td>${sz(ert(r, k[0], a[0]))}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  vonalak();
+}
+let mutat = null;
+$('kis').innerHTML = KIK.map(k => `<div><h3>${k[1]}</h3><svg id="v-${k[0]}" role="img" aria-label="${k[1]}: a hatás évenként"></svg></div>`).join('');
+function vonalak() {
+  if (!eredmeny) return;
+  const ev = [-2, 25], pont = r => Array.from({ length: (ev[1] - ev[0]) * 4 + 1 }, (_, i) => i / 4 + ev[0]).filter(y => r.tb + y * 4 >= 1);
+  const sor = [eredmeny, ref].map(r => ({ r, x: pont(r) }));
+  let a = 0, b = .5;
+  for (const s of sor) for (const [v] of KIK) for (const y of s.x) { const z = s.r.palya[v][s.r.tb + y * 4]; a = Math.min(a, z); b = Math.max(b, z); }
+  const kell = (b - a) / 4, l = [.1, .2, .25, .5, 1, 2, 5, 10, 25].find(x => x >= kell) || kell;
+  a = Math.floor(a / l + 1e-9) * l; b = Math.ceil(b / l - 1e-9) * l;
+  for (const [v] of KIK) {
+    const s = $('v-' + v), W = s.clientWidth || 220, Hh = 170, X = y => 34 + (y - ev[0]) / (ev[1] - ev[0]) * (W - 42), Yy = z => 12 + (b - z) / (b - a) * (Hh - 36);
+    let h = '';
+    for (let z = a; z <= b + 1e-9; z += l) h += `<line x1="34" x2="${W - 8}" y1="${Yy(z)}" y2="${Yy(z)}" stroke="var(${Math.abs(z) < 1e-9 ? '--halk' : '--vonal'})"/><text x="28" y="${Yy(z) + 4}" text-anchor="end">${sz(z, l < .3 && l !== .1 && l !== .2 ? 2 : 1)}</text>`;
+    h += `<line x1="${X(0)}" x2="${X(0)}" y1="12" y2="${Hh - 24}" stroke="var(--halk)"/>`;
+    for (const y of [0, 10, 20]) h += `<text x="${X(y)}" y="${Hh - 6}" text-anchor="middle">${y ? y + '. év' : 'belépés'}</text>`;
+    const ut = q => 'M' + q.x.map(y => X(y).toFixed(1) + ',' + Yy(q.r.palya[v][q.r.tb + y * 4]).toFixed(1)).join('L');
+    h += `<path d="${ut(sor[1])}" fill="none" stroke="var(--ref)" stroke-width="2"/><path d="${ut(sor[0])}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`;
+    if (mutat != null && eredmeny.tb + mutat * 4 >= 1) {
+      const z = eredmeny.palya[v][eredmeny.tb + mutat * 4], j = X(mutat) > W - 100;
+      h += `<line x1="${X(mutat)}" x2="${X(mutat)}" y1="12" y2="${Hh - 24}" stroke="var(--ref)"/><circle cx="${X(mutat)}" cy="${Yy(z)}" r="5" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/><text x="${X(mutat) + (j ? -8 : 8)}" y="${Yy(z) > 40 ? Yy(z) - 10 : Yy(z) + 22}" text-anchor="${j ? 'end' : 'start'}" style="fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:4px">${sz(z)}% · ${mutat === 0 ? 'belépés' : sz(mutat, mutat % 1 ? 2 : 0) + ' év'}</text>`;
+    }
+    s.innerHTML = h;
+  }
+}
+const ro = new ResizeObserver(vonalak); ro.observe($('kis'));
+$('kis').addEventListener('pointermove', x => { const s = x.target.closest('svg'); if (!s) return; const b = s.getBoundingClientRect(), y = Math.round(((x.clientX - b.left - 34) / (b.width - 42) * 27 - 2) * 4) / 4; mutat = Math.max(-2, Math.min(25, y)); vonalak(); });
+$('kis').addEventListener('pointerleave', () => { mutat = null; vonalak(); });
+
+// ---- Események ----
+let huz = null;
+$('vezerlo').addEventListener('input', x => {
+  const id = x.target.id, c = minden.find(c => c.id === id);
+  if (id === 'keres') { const q = x.target.value.toLowerCase(); for (const l of document.querySelectorAll('.param label')) l.style.display = l.textContent.toLowerCase().includes(q) ? '' : 'none'; for (const h of document.querySelectorAll('.param h3')) h.style.display = q ? 'none' : ''; return; }
+  if (id === 'erm') return;
+  if (huz !== id) { lepes(); huz = id; }
+  if (c) { c.set(e, +x.target.value); valtozott(id); }
+  else if (id.startsWith('p-')) { const k = id.slice(2); e[k] = x.target.value === '' ? NaN : +x.target.value; if (isFinite(e[k])) valtozott(k); else hiba([`Hiányzó érték: ${k}.`]); }
+});
+$('vezerlo').addEventListener('change', x => { huz = null; if (x.target.id === 'erm') { lepes(); e.fixerm = +x.target.value; valtozott(); } });
+$('vezerlo').addEventListener('click', x => { const v = x.target.dataset.v; if (!v) return; const c = minden.find(c => c.id === v); lepes(); c.set(e, c.get(KAL[kal])); valtozott(); $(v).focus(); });
+$('fulek').addEventListener('click', x => { const i = [...$('fulek').children].indexOf(x.target); if (i >= 0) { ful = i; rajzPanel(); ment(); } });
+$('ablakok').addEventListener('click', x => { if (x.target.id) { abl = x.target.id.slice(2); if (eredmeny) rajz(); ment(); } });
+$('kal').onchange = x => { lepes(); kal = x.target.value; e = { ...KAL[kal] }; ujref(); valtozott(); };
+$('forg').onchange = x => { lepes(); e = forgat(FORG.find(f => f[0] === x.target.value)); valtozott(); };
+$('alap').onclick = () => { lepes(); e = { ...KAL[kal] }; ujref(); valtozott(); };
+$('visszavon').onclick = () => { if (!elozo.length) return; const r = kal; [kal, e] = JSON.parse(elozo.pop()); if (r !== kal) { e2ref(); } valtozott(); };
+function e2ref() { const o = KAL[kal]; try { ref = futtat({ ...o, t_fix: o.t_tan }, { importjav: kal === 'uj', bk: false }); refe = 'a kiinduló kalibráció'; } catch { ref = null; } }
+$('rogzit').onclick = () => { if (eredmeny) { ref = eredmeny; refe = 'az Ön által rögzített eset'; rajz(); } };
+$('masol').onclick = async x => {
+  if (!eredmeny) return;
+  const b = x.currentTarget, el = PARAM.filter(p => mas(kuldott[p[0]], KAL[kal][p[0]])).map(p => `${p[2]} (${p[0]})\t${String(kuldott[p[0]]).replace('.', ',')}\t${String(KAL[kal][p[0]]).replace('.', ',')}`);
+  if (kuldott.conv) el.push(`Belépési árfolyam eltérése, %\t${sz(kuldott.conv * 100, 1)}\t0`);
+  if (kuldott.sz_debt) el.push(`Szochocsökkentésre fordított rész, %\t${sz(kuldott.sz_debt * 100, 0)}\t0`);
+  if (kuldott.fixerm) el.push('Árfolyamrögzítés\tERM II\tdöntés');
+  const t = [`Kalibráció\t${$('kal').selectedOptions[0].text}`, '', 'Eltérés, %\t' + ABLAK.map(a => a[1]).join('\t'), ...KIK.map(k => k[1] + '\t' + ABLAK.map(a => sz(ert(eredmeny, k[0], a[0]), 3)).join('\t')), '', 'Módosított paraméter\tbeállított\tkiinduló', ...(el.length ? el : ['nincs'])].join('\n');
+  try { await navigator.clipboard.writeText(t); b.textContent = 'Másolva, beilleszthető Excelbe'; } catch { b.textContent = 'A másolás nem sikerült'; }
+  setTimeout(() => { b.textContent = 'Eredmények másolása'; }, 2500);
+};
+
+// ---- Állapot megőrzése ----
+const allapot = () => ({ kal, e, abl, ful });
+function ment() { try { localStorage.setItem('euromodell', JSON.stringify(allapot())); } catch { /* nem baj */ } }
+function indul(d) {
+  if (!d || !d.e) { try { d = JSON.parse(localStorage.getItem('euromodell')); } catch { d = null; } }
+  if (d && KAL[d.kal] && d.e) {
+    kal = d.kal; e = { ...KAL[kal] }; for (const k in e) if (typeof d.e[k] === 'number') e[k] = d.e[k];
+    abl = ABLAK.some(a => a[0] === d.abl) ? d.abl : abl; ful = FULEK[d.ful] ? d.ful : 0;
+  }
+  $('egy').textContent = MODELL; e2ref(); rajzPanel(); indit(e);
+}
+window.claude?.hot?.snapshot?.(allapot);
+window.claude?.hot?.ready ? window.claude.hot.ready(indul) : indul(window.claude?.hot?.data);
+}
+</script></body></html>
