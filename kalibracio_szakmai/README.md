@@ -40,4 +40,4 @@ A köztes import típussúlyaiból (`shm_j`) a v184-ben hiányzik az `(1 − zet
 - A `kap_x` és a `hiteles` továbbra is feltevés.
 - A 3%-os kereskedelmi hatás költségsokk, nem célérték: a modellben az export ettől csak 0,3%-kal nő.
 - A nettó költségszerkezet a továbbeladott árut kiveszi, de a hazai beszállítás importtartalmát nem méri. Ahhoz input–output tábla kell.
-- A `hatas.csv` Octave + Dynare 6.0 futás; a v184 sora a `t75` tábláéval egyezik.
+- A `hatas.csv` Octave + Dynare 6.0 futás; a v184 sora a `t75` tábláéval egyezik. A `futtat.py` szigorú tűréssel (1e-12) számol: a Dynare alapértéke a `sav_gap_inf_1pp` és a `sav_sov_90bp` végállapotában akár 0,03 százalékpontos hibát hagyott.

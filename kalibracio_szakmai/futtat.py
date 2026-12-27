@@ -46,7 +46,9 @@ def forgatokonyv(ut, e):
         return f'endval(learnt_in={t});\nsov={szam(s16*h)}; uni=1; ufx=1; eurm={szam(h)};\nucr={szam(h)};\nend;\n'
 
     nulla = 'tax_pause=0; eps_revenue=0; eps_ftrans=0; debt_target=0;\nend;\n'
-    o = 'initval;\nzd=1;\nsov=0; uni=0; ufx=0;\nucr=0;\neurm=0; ' + nulla
+    # Szigorú tűrés: a Dynare alapértéke (6e-6) a végállapotban akár 0,03 százalékpontos hibát is átenged.
+    o = ''.join(f'options_.{x} = 1e-12;\n' for x in ('solve_tolf', 'simul.steady_tolf', 'dynatol.f'))
+    o += 'initval;\nzd=1;\nsov=0; uni=0; ufx=0;\nucr=0;\neurm=0; ' + nulla
     o += f'endval;\nzd=0;\nsov={szam(s16*h)}; uni=1; ufx=1;\nucr={szam(h)};\neurm={szam(h)}; ' + nulla + 'steady;\n'
     o += blokk(1, '', h, True) + blokk(te, f'(learnt_in={te})', h, True) + veg(te, h)
     o += blokk(tt, f'(learnt_in={tt})', 1, True) + veg(tt, 1) + blokk(tb, f'(learnt_in={tb})', 1, False) + veg(tb, 1)
